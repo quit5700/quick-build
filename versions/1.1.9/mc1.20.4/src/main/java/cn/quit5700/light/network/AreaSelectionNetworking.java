@@ -54,7 +54,7 @@ public final class AreaSelectionNetworking {
             SESSIONS.remove(player.getUUID()); send(player,new Preview(false,null,null)); return;
         }
         BlockPos point=packet.pos();
-        if(player.distanceToSqr(point.getX()+.5,point.getY()+.5,point.getZ()+.5)>64
+        if(player.distanceToSqr(point.getX()+.5,point.getY()+.5,point.getZ()+.5)>65*65
                 || player.level().isOutsideBuildHeight(point) || !player.level().hasChunk(point.getX()>>4,point.getZ()>>4)) {
             send(player,new Preview(true,session.first(),null)); return;
         }
@@ -69,7 +69,12 @@ public final class AreaSelectionNetworking {
             player.sendSystemMessage(Component.translatable("screen.quick_build.area_second")); return;
         }
         try {
-            BlockPos first=session.first();
+            BlockPos first=packet.resizedFirst()==null ? session.first() : packet.resizedFirst();
+            if(player.level().isOutsideBuildHeight(first)
+                    || !player.level().hasChunk(first.getX()>>4,first.getZ()>>4)) {
+                send(player,new Preview(true,session.first(),null));
+                return;
+            }
             LightBox box=LightBox.of(first.getX(),first.getY(),first.getZ(),point.getX(),point.getY(),point.getZ());
             if(session.mode()==VariableLightMode.AREA_REAL_LIGHT && !RealAreaPolicy.accepts(box)) {
                 send(player,new Preview(true,session.first(),null));
@@ -86,10 +91,11 @@ public final class AreaSelectionNetworking {
     }
     private static void send(ServerPlayer player,Preview preview){var buffer=PacketByteBufs.create();preview.write(buffer);ServerPlayNetworking.send(player,Preview.ID,buffer);}
     private record Session(BlockPos lamp,ResourceLocation dimension,BlockPos first,long expires,VariableLightMode mode) { }
-    public record Pick(BlockPos pos,boolean cancel) {
+    public record Pick(BlockPos pos,boolean cancel,BlockPos resizedFirst) {
+        public Pick(BlockPos pos,boolean cancel){this(pos,cancel,null);}
         public static final ResourceLocation ID=LightMod.id("area_light_pick");
-        public void write(FriendlyByteBuf b){b.writeBlockPos(pos);b.writeBoolean(cancel);}
-        public static Pick read(FriendlyByteBuf b){return new Pick(b.readBlockPos(),b.readBoolean());}
+        public void write(FriendlyByteBuf b){b.writeBlockPos(pos);b.writeBoolean(cancel);b.writeBoolean(resizedFirst!=null);if(resizedFirst!=null)b.writeBlockPos(resizedFirst);}
+        public static Pick read(FriendlyByteBuf b){return new Pick(b.readBlockPos(),b.readBoolean(),b.readBoolean()?b.readBlockPos():null);}
     }
     public record Preview(boolean selecting,BlockPos first,BlockPos second,boolean pinned) {
         public Preview(boolean selecting,BlockPos first,BlockPos second){this(selecting,first,second,false);}

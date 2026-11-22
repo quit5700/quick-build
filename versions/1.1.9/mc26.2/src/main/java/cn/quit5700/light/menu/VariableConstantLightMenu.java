@@ -106,6 +106,6 @@ public final class VariableConstantLightMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, isLegacy() ? LightBlocks.COPY_VARIABLE_CONSTANT_LIGHT : LightBlocks.VARIABLE_CONSTANT_LIGHT);
+        return stillValid(access, player, LightBlocks.VARIABLE_CONSTANT_LIGHT);
     }
 }

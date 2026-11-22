@@ -1,4 +1,9 @@
-# 快捷建筑 1.1.9 正式版
+# 快捷建筑 1.1.10-test1（测试版）
+
+基于 1.1.9 正式版开发。十个 Java（爪哇版）版本沿用原有工程路径和依赖配置。运行包的文件名与内部版本号均为 1.1.10-test1。各工程的版本说明保留 1.1.9 基线数据，并标注当前测试版。
+
+在任一 `versions/1.1.9/mc*` 工程中，通过 PowerShell（命令外壳）运行 `./gradlew.bat test build --offline`，输出在该工程的 `dist` 目录。若需重新取依赖，去掉离线参数。原正式版发布脚本只用于 1.1.9 历史归档。
+
 
 <img src="assets/confirmed/quick-build-approved.png" width="160" alt="快捷建筑正式图标">
 
@@ -8,7 +13,7 @@
 
 每版的Minecraft（我的世界）、Java（爪哇）、Fabric Loader（模组加载器）、Fabric API（应用程序接口）、Fabric Loom（构建插件）、Gradle（构建工具）及Yarn Mappings（命名映射）情况见该版VERSION_INFO.md；实际安装信息见docs/INSTALLATION_TARGETS.json。
 
-Windows PowerShell（命令外壳）构建：在项目根目录设置 $env:PYTHONUTF8='1' 后运行 python .\scripts\release_119.py build 1.20.1；将末尾版本替换为所需版本。脚本自动为26系列选择Java25，其余使用Java21构建，目标字节码遵循各版Java要求。运行世界回归使用 python .\scripts\release_119.py world 对应版本。
+26 系列使用 Java 25 构建，其余使用 Java 21 构建，目标字节码遵循各版 Java 要求。
 
 源码、原始图标、全部材质模型、八语言翻译、组件接入文档和针对性测试均保留，可继续修改和增加组件。本地编译JAR依赖置于各版libs；其他声明依赖可由Gradle下载，H盘共享依赖缓存保留。构建产物／测试世界／项目缓存可重新生成，不属于源码。
 

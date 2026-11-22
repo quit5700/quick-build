@@ -109,6 +109,12 @@ public final class RedstoneEnergyState extends SavedData {
         }
     }
 
+    public long[] linkedPositions(EnergyNode node) {
+        return adjacency.getOrDefault(node.key(), Set.of()).stream()
+                .map(nodes::get).filter(java.util.Objects::nonNull)
+                .mapToLong(link -> link.pos().asLong()).sorted().toArray();
+    }
+
     public Optional<EnergyNode> getNode(ServerLevel world, BlockPos pos) {
         return Optional.ofNullable(nodes.get(EnergyNode.key(worldId(world), pos)));
     }

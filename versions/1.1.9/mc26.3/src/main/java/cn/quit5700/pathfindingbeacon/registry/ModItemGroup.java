@@ -27,7 +27,6 @@ public final class ModItemGroup {
                         entries.accept(LightItems.REDSTONE_SIGNAL_DELAY_ITEM);
                         cn.quit5700.pathfindingbeacon.registry.ModItems.ROUTE_BLOCK_ITEMS.forEach(entries::accept);
                         entries.accept(cn.quit5700.pathfindingbeacon.registry.ModItems.SEQUENCE_REORDERER);
-                        entries.accept(LightItems.CONSTANT_LIGHT_BLOCK_ITEM);
                         entries.accept(LightItems.VARIABLE_CONSTANT_LIGHT_ITEM);
                         entries.accept(LightItems.REDSTONE_ENERGY_SENSOR_ITEM);
                         entries.accept(LightItems.REDSTONE_ENERGY_CONNECTOR_ITEM);

@@ -105,6 +105,12 @@ public final class WandSettingsScreen extends Screen {
         if (selected.limits() != LimitProfile.NONE) addLimitButtons(selected.limits());
 
         SettingsScreenLayout.Footer footer = SettingsScreenLayout.footer(layoutBounds());
+        if(selected.item() instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof cn.quit5700.pathfindingbeacon.block.PathfindingBlock route) {
+            addRenderableWidget(Button.builder(Component.translatable("qb.route.delete",route.number()),
+                    button->cn.quit5700.pathfindingbeacon.client.ClientRouteState.deleteNumber(route.number()))
+                    .bounds(contentLeft()+12,footer.y(),Math.max(90,footer.closeX()-contentLeft()-22),20).build());
+        }
         addRenderableWidget(Button.builder(Component.translatable("text.quick_build.057"), button -> onClose())
                 .bounds(footer.closeX(), footer.y(), footer.closeWidth(), 20).build());
     }
@@ -345,8 +351,6 @@ public final class WandSettingsScreen extends Screen {
         add(result, cn.quit5700.pathfindingbeacon.registry.ModItems.SEQUENCE_REORDERER, LimitProfile.NONE, false,
                 "text.quick_build.157", "text.quick_build.129");
 
-        add(result, LightItems.CONSTANT_LIGHT_BLOCK_ITEM, LimitProfile.NONE, false,
-                "text.quick_build.180", "text.quick_build.123");
         add(result, LightItems.VARIABLE_CONSTANT_LIGHT_ITEM, LimitProfile.NONE, false,
                 "screen.quick_build.variable_light_help_1",
                 "screen.quick_build.variable_light_help_2",

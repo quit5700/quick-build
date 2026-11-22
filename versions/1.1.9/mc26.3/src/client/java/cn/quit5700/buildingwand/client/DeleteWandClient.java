@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 public final class DeleteWandClient {
+    private static final SelectionWheelClient WHEEL=new SelectionWheelClient();
     private static final DeleteSelectionMemory MEMORY=new DeleteSelectionMemory();
     private static DeleteBox box;private static long tick;
     public static DeleteBox box(){return box;}
@@ -24,6 +25,7 @@ public final class DeleteWandClient {
             var world=c.client().level;if(world==null||!world.dimension().identifier().toString().equals(p.dimension()))return;
             int previousStage=MEMORY.stage;
             MEMORY.apply(p.stage(),point(p.first()),point(p.second()),p.revision(),p.sequence(),p.checking(),p.insufficient());
+            if(previousStage!=MEMORY.stage)WHEEL.clear();
             if(previousStage!=2&&MEMORY.stage==2&&c.client().player!=null)c.client().player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("aux.q5.delete_next"));
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{MEMORY.disconnect();box=null;});
@@ -45,20 +47,25 @@ public final class DeleteWandClient {
         stack.set(DataComponents.CUSTOM_MODEL_DATA,new CustomModelData(original.floats(),List.copyOf(flags),original.strings(),original.colors()));
     }
     public static void inactive(Minecraft client){MEMORY.pause();box=null;if(client.level==null)MEMORY.disconnect();}
+    public static boolean scroll(Minecraft client,double amount){
+        return WHEEL.scroll(client,amount,MEMORY.stage==2?pos(MEMORY.first):null,MEMORY.stage==2?pos(MEMORY.second):null);
+    }
     public static void tick(Minecraft client,BlockPos target,boolean left,boolean right){
         if(MEMORY.activate(client.level.dimension().identifier().toString()))send(DeleteNetworking.QUERY,BlockPos.ZERO);
         if(!client.mouseHandler.isMouseGrabbed()){box=null;WandPreviewState.clear();return;}
-        if(right){send(DeleteNetworking.CANCEL,BlockPos.ZERO);MEMORY.cancelLocally();box=null;}
-        else if(left&&!MEMORY.pending&&!MEMORY.checking)send(MEMORY.stage==2?DeleteNetworking.CONFIRM:DeleteNetworking.PICK,target);
+        target=WHEEL.target(target);
+        if(right){send(DeleteNetworking.CANCEL,BlockPos.ZERO);MEMORY.cancelLocally();box=null;WHEEL.clear();}
+        else if(left&&!MEMORY.pending)send(MEMORY.stage==2?DeleteNetworking.CONFIRM:DeleteNetworking.PICK,target);
         if(MEMORY.stage==2){
             var a=MEMORY.first;var b=MEMORY.second;
-            box=DeleteBox.between(a.x(),a.y(),a.z(),b.x(),b.y(),b.z());WandPreviewState.clear();
+            var adjusted=WHEEL.adjusted();
+            box=adjusted==null?DeleteBox.between(a.x(),a.y(),a.z(),b.x(),b.y(),b.z()):adjusted.box();WandPreviewState.clear();
         }else{
-            box=null;BlockPos first=pos(MEMORY.first);
-            WandPreviewState.set(MEMORY.stage==1?List.of(first,target):List.of(target),WandPreviewState.PreviewColor.RED);
+            BlockPos first=pos(MEMORY.first);box=MEMORY.stage==1?new SelectionWheelClient.Corners(first,target).box():null;
+            WandPreviewState.set(MEMORY.stage==1?List.of(first,target):List.of(target),WandPreviewState.PreviewColor.WHITE);
         }
     }
-    private static void send(int action,BlockPos pos){ClientPlayNetworking.send(new DeleteNetworking.Request(action,pos,MEMORY.revision,MEMORY.request()));}
+    private static void send(int action,BlockPos pos){ClientPlayNetworking.send(new DeleteNetworking.Request(action,pos,MEMORY.revision,MEMORY.request(),action==DeleteNetworking.CONFIRM&&WHEEL.adjusted()!=null?WHEEL.adjusted().first():null,action==DeleteNetworking.CONFIRM&&WHEEL.adjusted()!=null?WHEEL.adjusted().second():null));}
     private static BlockPos pos(DeleteSelection.Point p){return new BlockPos(p.x(),p.y(),p.z());}
     private static DeleteSelection.Point point(BlockPos p){return new DeleteSelection.Point(p.getX(),p.getY(),p.getZ());}
 }

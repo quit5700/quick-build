@@ -50,7 +50,7 @@ public final class ConstantLightTaskQueue {
         AreaLightState.get(world).update(world,sourcePos);
         updateRealArea(world,sourcePos);
         if(mode==VariableLightMode.AREA_FULL_BRIGHT) DaylightOcclusion.remove(world,sourcePos);
-        state.setLegacy(sourcePos, world.getBlockState(sourcePos).is(cn.quit5700.light.registry.LightBlocks.COPY_VARIABLE_CONSTANT_LIGHT));
+        state.setLegacy(sourcePos, false);
         if (mode.usesDaylightRendering()) state.syncClients(world);
     }
 
@@ -72,7 +72,7 @@ public final class ConstantLightTaskQueue {
         if(newMode==VariableLightMode.AREA_FULL_BRIGHT) DaylightOcclusion.remove(world,sourcePos);
         AreaLightState.get(world).update(world,sourcePos);
         updateRealArea(world,sourcePos);
-        state.setLegacy(sourcePos, world.getBlockState(sourcePos).is(cn.quit5700.light.registry.LightBlocks.COPY_VARIABLE_CONSTANT_LIGHT));
+        state.setLegacy(sourcePos, false);
         if (VariableLightModeTransition.needsDaylightSync(oldMode, newMode)) state.syncClients(world);
     }
 

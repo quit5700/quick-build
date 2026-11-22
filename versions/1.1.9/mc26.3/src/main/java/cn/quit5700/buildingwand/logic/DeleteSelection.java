@@ -15,6 +15,11 @@ public final class DeleteSelection {
         if(first==null)first=point;else second=point;
         revision++;return true;
     }
+    public boolean resize(Point first,Point second,long expected) {
+        if(expected!=revision || stage()!=2)return false;
+        this.first=first;this.second=second;revision++;
+        return true;
+    }
     public DeleteBox confirm(long expected) {
         if(expected!=revision || stage()!=2)return null;
         DeleteBox box=DeleteBox.between(first.x,first.y,first.z,second.x,second.y,second.z);

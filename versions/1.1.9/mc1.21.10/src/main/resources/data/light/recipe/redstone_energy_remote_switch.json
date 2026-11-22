@@ -6,7 +6,7 @@
   ],
   "key": {
     "V": "minecraft:lever",
-    "L": "light:constant_light_block"
+    "L": "minecraft:redstone_block"
   },
   "result": { "id": "light:redstone_energy_remote_switch",
     "count": 1

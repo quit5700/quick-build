@@ -1,5 +1,6 @@
 package cn.quit5700.pathfindingbeacon.route;
 
+import cn.quit5700.pathfindingbeacon.block.PathfindingBlock;
 import cn.quit5700.pathfindingbeacon.network.RouteNetworking;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -77,7 +78,9 @@ public final class WorldRouteManager {
         state.setDirty();
         for (RouteNode node : removed) {
             BlockPos pos = toBlockPos(node.position());
-            world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            if (world.getBlockState(pos).getBlock() instanceof PathfindingBlock block && block.number() == number) {
+                world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
         }
         RouteNetworking.syncWorld(world);
         return removed.size();

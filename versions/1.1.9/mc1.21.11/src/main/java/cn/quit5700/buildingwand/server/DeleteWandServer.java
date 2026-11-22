@@ -19,7 +19,7 @@ import java.util.UUID;
 
 public final class DeleteWandServer {
     private static final class Session {
-        final ServerLevel world;final DeleteSelection selection;long sequence;Scan scan;
+        final ServerLevel world;final DeleteSelection selection;long sequence;Scan scan;boolean confirmAfterScan;
         Session(ServerLevel world){this.world=world;selection=new DeleteSelection(java.util.concurrent.ThreadLocalRandom.current().nextLong(1,Long.MAX_VALUE/2));}
         void abortScan(){if(scan!=null)scan.lease.release();scan=null;}
     }
@@ -33,6 +33,11 @@ public final class DeleteWandServer {
                 var entry=iterator.next();Session session=entry.getValue();ServerPlayer player=server.getPlayerList().getPlayer(entry.getKey());
                 if(player==null||player.level()!=session.world){session.abortScan();iterator.remove();continue;}
                 if(session.scan!=null&&!session.scan.done)session.scan.tick(player,session);
+                if(session.confirmAfterScan && session.scan!=null && session.scan.done) {
+                    session.confirmAfterScan=false;
+                    if(player.getMainHandItem().is(ModItems.DELETE_WAND) && player.mayBuild()
+                            && session.scan.matches(player,player.getMainHandItem()))finishConfirmed(player,session);
+                }
             }
             for(ServerLevel world:server.getAllLevels())DeleteTaskState.get(world).tick(world);
         });
@@ -52,7 +57,7 @@ public final class DeleteWandServer {
         if(session==null||session.world!=world){if(session!=null)session.abortScan();session=new Session(world);selections.put(player.getUUID(),session);}
         session.sequence=request.sequence();DeleteSelection selection=session.selection;int action=request.action();
         if(action==DeleteNetworking.CANCEL){
-            session.abortScan();int old=selection.cancel();
+            session.confirmAfterScan=false;session.abortScan();int old=selection.cancel();
             if(old>0)message(player,old==1?"message.quick_build.delete_cancel_first":"message.quick_build.delete_cancel",false);
         }else if(action==DeleteNetworking.QUERY){
         }else if(player.getMainHandItem().is(ModItems.DELETE_WAND)&&player.mayBuild()&&!player.isSpectator()){
@@ -66,20 +71,37 @@ public final class DeleteWandServer {
                     }
                 }else message(player,"message.quick_build.delete_invalid",true);
             }else if(action==DeleteNetworking.CONFIRM&&selection.stage()==2&&selection.revision()==request.revision()){
-                ItemStack tool=player.getMainHandItem();
-                if(DeleteTaskState.get(world).busy(player.getUUID()))message(player,"message.quick_build.delete_busy",false);
-                else if(session.scan==null||!session.scan.matches(player,tool)){beginScan(player,session);}
-                else if(!session.scan.done)message(player,"message.quick_build.delete_checking",false);
-                else if(!player.isCreative()&&DeleteWandData.capacity(tool)<=0)message(player,"message.quick_build.delete_no_durability",true);
-                else{
-                    var first=selection.first();var second=selection.second();String wand=DeleteWandData.ensureId(tool);
-                    DeleteBox box=selection.confirm(request.revision());session.abortScan();
-                    if(box!=null){DeleteTaskState.get(world).add(player.getUUID(),first,second,wand);player.sendSystemMessage(Component.translatable("message.quick_build.delete_start",box.volume().toString()));}
-                }
+                if(request.adjustedFirst()!=null && request.adjustedSecond()!=null) {
+                    BlockPos a=request.adjustedFirst(),b=request.adjustedSecond();
+                    if(world.isOutsideBuildHeight(a)||world.isOutsideBuildHeight(b)
+                            || !world.getWorldBorder().isWithinBounds(a)||!world.getWorldBorder().isWithinBounds(b)
+                            || !world.mayInteract(player,a)||!world.mayInteract(player,b)) {
+                        message(player,"message.quick_build.delete_invalid",true);send(player,session);return;
+                    }
+                    selection.resize(new DeleteSelection.Point(a.getX(),a.getY(),a.getZ()),
+                            new DeleteSelection.Point(b.getX(),b.getY(),b.getZ()),request.revision());
+                    beginScan(player,session);
+                } else if(session.scan==null||!session.scan.matches(player,player.getMainHandItem()))beginScan(player,session);
+                if(session.scan!=null && !session.scan.done)session.confirmAfterScan=true;
+                else finishConfirmed(player,session);
             }
         }else message(player,"message.quick_build.delete_invalid",true);
         send(player,session);
     }
+    private static void finishConfirmed(ServerPlayer player,Session session){
+        var selection=session.selection;var world=session.world;
+        ItemStack tool=player.getMainHandItem();
+        if(DeleteTaskState.get(world).busy(player.getUUID())){message(player,"message.quick_build.delete_busy",false);return;}
+        if(!player.isCreative()&&DeleteWandData.capacity(tool)<=0){message(player,"message.quick_build.delete_no_durability",true);return;}
+        var first=selection.first();var second=selection.second();
+        DeleteBox box=selection.confirm(selection.revision());session.abortScan();
+        if(box!=null){
+            DeleteTaskState.get(world).add(player.getUUID(),first,second,DeleteWandData.ensureId(tool));
+            player.sendSystemMessage(Component.translatable("message.quick_build.delete_start",box.volume().toString()));
+        }
+        send(player,session);
+    }
+
     private static void beginScan(ServerPlayer player,Session session){
         session.abortScan();session.scan=new Scan(player,session);
         if(session.scan.done)message(player,"message.quick_build.delete_confirm",false);

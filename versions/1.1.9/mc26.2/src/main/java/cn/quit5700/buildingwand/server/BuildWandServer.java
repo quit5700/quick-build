@@ -42,7 +42,9 @@ public final class BuildWandServer {
    else if(WandStackData.selectedBlock(tool)==Blocks.AIR)message(p,"text.quick_build.109");
    else if(mode==0){if(reachable(p,w,r.pos()))WandActions.placeSingle(p,r.pos());}
    else if(sel.stage()==2&&sel.revision()==r.revision()){
-    var a=sel.first();var b=sel.second();var box=DeleteBox.between(a.x(),a.y(),a.z(),b.x(),b.y(),b.z());
+    var a=r.adjustedFirst()==null?sel.first():new DeleteSelection.Point(r.adjustedFirst().getX(),r.adjustedFirst().getY(),r.adjustedFirst().getZ());
+    var b=r.adjustedSecond()==null?sel.second():new DeleteSelection.Point(r.adjustedSecond().getX(),r.adjustedSecond().getY(),r.adjustedSecond().getZ());
+    var box=DeleteBox.between(a.x(),a.y(),a.z(),b.x(),b.y(),b.z());
     if(!StructurePlacement.fits(WandStackData.selectedBlock(tool),box,mode)){message(p,"message.q5.multiblock_dimensions");}
     else if(valid(w,box)){sel.confirm(r.revision());tasks.addBox(p.getUUID(),wand,WandStackData.selectedBlock(tool),a,b,mode,mode==3?BuildWandData.replacementTarget(tool):Blocks.AIR);message(p,mode==3?"message.q5.replace_start":"message.q5.build_start");}else message(p,"text.quick_build.099");
    }else if(reachable(p,w,r.pos())&&sel.pick(new DeleteSelection.Point(r.pos().getX(),r.pos().getY(),r.pos().getZ()),r.revision()))message(p,mode==3?(sel.stage()==1?"message.q5.replace_first":"message.q5.replace_confirm"):(sel.stage()==1?"message.q5.build_first":"message.q5.build_confirm"));

@@ -17,12 +17,16 @@ public final class DeleteNetworking {
         ServerPlayNetworking.registerGlobalReceiver(Request.ID,(p,c)->c.server().execute(()->DeleteWandServer.handle(c.player(),p)));
         DeleteWandServer.register();
     }
-    public record Request(int action,BlockPos pos,long revision,long sequence) implements CustomPacketPayload {
+    public record Request(int action,BlockPos pos,long revision,long sequence,BlockPos adjustedFirst,BlockPos adjustedSecond) implements CustomPacketPayload {
+        public Request(int action,BlockPos pos,long revision,long sequence){this(action,pos,revision,sequence,null,null);}
         public static final Type<Request> ID=new Type<>(BuildingWandMod.id("delete_request"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Request> CODEC=CustomPacketPayload.codec(Request::write,Request::read);
         public Type<? extends CustomPacketPayload> type(){return ID;}
-        private void write(RegistryFriendlyByteBuf b){b.writeVarInt(action);b.writeBlockPos(pos);b.writeLong(revision);b.writeLong(sequence);}
-        private static Request read(RegistryFriendlyByteBuf b){return new Request(b.readVarInt(),b.readBlockPos(),b.readLong(),b.readLong());}
+        private void write(RegistryFriendlyByteBuf b){b.writeVarInt(action);b.writeBlockPos(pos);b.writeLong(revision);b.writeLong(sequence);b.writeBoolean(adjustedFirst!=null);if(adjustedFirst!=null){b.writeBlockPos(adjustedFirst);b.writeBlockPos(adjustedSecond);}}
+        private static Request read(RegistryFriendlyByteBuf b){int action=b.readVarInt();BlockPos pos=b.readBlockPos();
+            long revision=b.readLong(),sequence=b.readLong();
+            if(!b.readBoolean())return new Request(action,pos,revision,sequence);
+            return new Request(action,pos,revision,sequence,b.readBlockPos(),b.readBlockPos());}
     }
     public record State(String dimension,int stage,BlockPos first,BlockPos second,long revision,long sequence,boolean checking,boolean insufficient,long capacity) implements CustomPacketPayload {
         public static final Type<State> ID=new Type<>(BuildingWandMod.id("delete_state"));

@@ -32,9 +32,6 @@
     ],
     "jade": [
       "cn.quit5700.light.compat.jade.LightJadePlugin"
-    ],
-    "jei_mod_plugin": [
-      "cn.quit5700.light.compat.jei.HiddenLegacyLightPlugin"
     ]
   },
   "depends": {

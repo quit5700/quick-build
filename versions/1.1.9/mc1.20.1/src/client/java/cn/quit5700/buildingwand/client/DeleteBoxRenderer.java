@@ -32,7 +32,7 @@ public final class DeleteBoxRenderer {
         quad(b,m,x1,y1,z2,x2,y1,z2,x2,y1,z1,x1,y1,z1);
     }
     private static void quad(VertexConsumer b,Matrix4f m,float x1,float y1,float z1,float x2,float y2,float z2,float x3,float y3,float z3,float x4,float y4,float z4){
-        b.vertex(m,x1,y1,z1).color(255,45,45,210).endVertex();b.vertex(m,x2,y2,z2).color(255,45,45,210).endVertex();
-        b.vertex(m,x3,y3,z3).color(255,45,45,210).endVertex();b.vertex(m,x4,y4,z4).color(255,45,45,210).endVertex();
+        b.vertex(m,x1,y1,z1).color(255,255,255,210).endVertex();b.vertex(m,x2,y2,z2).color(255,255,255,210).endVertex();
+        b.vertex(m,x3,y3,z3).color(255,255,255,210).endVertex();b.vertex(m,x4,y4,z4).color(255,255,255,210).endVertex();
     }
 }

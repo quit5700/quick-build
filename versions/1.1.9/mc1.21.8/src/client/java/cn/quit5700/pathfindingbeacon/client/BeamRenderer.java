@@ -29,7 +29,7 @@ public final class BeamRenderer {
             return;
         }
         BeamColumnResolver resolver = ClientRouteState.resolver();
-        if (resolver.columns().isEmpty()) {
+        if (resolver.columns().isEmpty() && ClientRouteState.nodeColumns().isEmpty() && ClientRouteState.strokes().isEmpty()) {
             return;
         }
 
@@ -63,6 +63,22 @@ public final class BeamRenderer {
             addBeam(buffer, matrix, column.x() + 0.5F, bottom, top, column.z() + 0.5F, red, green, blue);
         }
         matrices.popPose();
+    }
+
+    private static void addGuide(VertexConsumer buffer, Matrix4f matrix,
+            cn.quit5700.pathfindingbeacon.route.RouteGuideGeometry.Segment line, int rgb) {
+        var a=line.from();var b=line.to();
+        float ax=(float)a.x(),ay=(float)a.y(),az=(float)a.z();
+        float bx=(float)b.x(),by=(float)b.y(),bz=(float)b.z();
+        double dx=b.x()-a.x(),dy=b.y()-a.y(),dz=b.z()-a.z(),horizontal=Math.hypot(dx,dz);
+        double length=Math.sqrt(horizontal*horizontal+dy*dy);
+        if(length<1e-8)return;
+        float sx=horizontal>1e-8?(float)(.045*dz/horizontal):.045F;
+        float sz=horizontal>1e-8?(float)(-.045*dx/horizontal):0;
+        float ux=(float)(dy*sz/length),uy=(float)((dz*sx-dx*sz)/length),uz=(float)(-dy*sx/length);
+        int r=rgb>>16&255,g=rgb>>8&255,blue=rgb&255;
+        quad(buffer,matrix,ax-sx,ay,az-sz,bx-sx,by,bz-sz,bx+sx,by,bz+sz,ax+sx,ay,az+sz,r,g,blue);
+        quad(buffer,matrix,ax-ux,ay-uy,az-uz,bx-ux,by-uy,bz-uz,bx+ux,by+uy,bz+uz,ax+ux,ay+uy,az+uz,r,g,blue);
     }
 
     private static void addBeam(

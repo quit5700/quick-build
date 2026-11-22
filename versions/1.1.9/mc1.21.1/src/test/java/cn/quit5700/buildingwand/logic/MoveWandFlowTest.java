@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MoveWandFlowTest {
     @Test
-    void secondPointImmediatelyCapturesTheOriginalRegion() {
+    void secondPointOnlyLocksTheOriginalRegion() {
         assertEquals(LeftAction.RECORD_FIRST, MoveWandFlow.leftAction(Stage.IDLE, false, false));
-        assertEquals(LeftAction.CAPTURE_SELECTION,
+        assertEquals(LeftAction.LOCK_SELECTION,
                 MoveWandFlow.leftAction(Stage.FIRST_POINT, false, false));
     }
 
@@ -22,8 +22,10 @@ class MoveWandFlowTest {
 
     @Test
     void projectionLeftClickCanOnlyExecuteMove() {
-        assertEquals(LeftAction.EXECUTE_MOVE,
+        assertEquals(LeftAction.LOCK_DESTINATION,
                 MoveWandFlow.leftAction(Stage.MOVE_PREVIEW, true, true));
+        assertEquals(LeftAction.EXECUTE_MOVE,
+                MoveWandFlow.leftAction(Stage.DESTINATION_LOCKED, true, true));
     }
 
     @Test

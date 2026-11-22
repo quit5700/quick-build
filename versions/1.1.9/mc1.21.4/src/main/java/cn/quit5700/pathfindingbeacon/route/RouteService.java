@@ -27,7 +27,7 @@ public final class RouteService {
             return new PlacementResult(PlacementStatus.DUPLICATE_XZ, null);
         }
 
-        RouteNode node = new RouteNode(number, player, position, true);
+        RouteNode node = new RouteNode(number, player, position, true, data.allocateNodeSequence(number));
         data.mutableNodes().put(position, node);
 
         ArrayList<RoutePosition> order = data.mutableOrder(number);
@@ -116,7 +116,7 @@ public final class RouteService {
         for (RouteNode node : List.copyOf(data.nodes())) {
             RouteNode activeNode = node;
             if (!node.active()) {
-                activeNode = new RouteNode(node.number(), node.placedBy(), node.position(), true);
+                activeNode = new RouteNode(node.number(), node.placedBy(), node.position(), true, node.sequence());
                 data.mutableNodes().put(node.position(), activeNode);
                 changed = true;
             }
@@ -154,7 +154,7 @@ public final class RouteService {
             }
             RouteNode movedNode = movedPosition.equals(node.position())
                     ? node
-                    : new RouteNode(node.number(), node.placedBy(), movedPosition, node.active());
+                    : new RouteNode(node.number(), node.placedBy(), movedPosition, node.active(), node.sequence());
             if (movedNodes.put(movedPosition, movedNode) != null) {
                 return RouteMoveStatus.INVALID;
             }

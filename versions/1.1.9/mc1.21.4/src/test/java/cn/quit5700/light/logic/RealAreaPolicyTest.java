@@ -52,4 +52,15 @@ class RealAreaPolicyTest {
             for(int i=0;i<box.volume();i++)assertEquals(RealAreaPolicy.position(box,i),RealAreaPolicy.scanPosition(box,i,0));
         }
     }
+    @Test void unloadedCellDoesNotBlockLaterLoadedCellsAndForcesRetryAtEnd() {
+        var first=RealAreaPolicy.advance(0,3,false,true);
+        var unloaded=RealAreaPolicy.advance(first.cursor(),3,first.skipped(),false);
+        assertEquals(2,unloaded.cursor());
+        assertTrue(unloaded.skipped());
+        var retry=RealAreaPolicy.advance(unloaded.cursor(),3,unloaded.skipped(),true);
+        assertTrue(retry.retry());
+        assertFalse(retry.complete());
+        assertEquals(0,retry.cursor());
+        assertTrue(RealAreaPolicy.advance(2,3,false,true).complete());
+    }
 }

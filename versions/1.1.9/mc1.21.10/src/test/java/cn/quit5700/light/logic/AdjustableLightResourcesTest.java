@@ -12,7 +12,8 @@ class AdjustableLightResourcesTest {
         String creative = Files.readString(Path.of("src/main/java/cn/quit5700/pathfindingbeacon/registry/ModItemGroup.java"), StandardCharsets.UTF_8);
         assertFalse(creative.contains("entries.accept(LightItems.COPY_VARIABLE_CONSTANT_LIGHT_ITEM)"));
         String registry = Files.readString(Path.of("src/main/java/cn/quit5700/light/registry/LightBlocks.java"), StandardCharsets.UTF_8);
-        assertTrue(registry.contains("COPY_VARIABLE_CONSTANT_LIGHT"));
+        assertFalse(registry.contains("COPY_VARIABLE_CONSTANT_LIGHT"));
+        assertFalse(registry.contains("CONSTANT_LIGHT_BLOCK"));
     }
     @Test void simplifiedScreenOffersMissingSelectionMessage() throws Exception {
         String screen = Files.readString(Path.of("src/main/java/cn/quit5700/light/client/VariableConstantLightScreen.java"), StandardCharsets.UTF_8);
@@ -23,6 +24,6 @@ class AdjustableLightResourcesTest {
     @Test void copyLampIsHiddenFromOptionalJeiWithoutBecomingRequired() throws Exception {
         var metadata = com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/fabric.mod.json"), StandardCharsets.UTF_8)).getAsJsonObject();
         assertFalse(metadata.getAsJsonObject("depends").has("jei"));
-        assertEquals("cn.quit5700.light.compat.jei.HiddenLegacyLightPlugin", metadata.getAsJsonObject("entrypoints").getAsJsonArray("jei_mod_plugin").get(0).getAsString());
+        assertFalse(metadata.getAsJsonObject("entrypoints").has("jei_mod_plugin"));
     }
 }

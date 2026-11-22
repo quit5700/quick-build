@@ -23,23 +23,28 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.server.level.ServerPlayer;
 import cn.quit5700.light.redstone.EnergyColor;
 import cn.quit5700.light.redstone.EnergyNodeType;
-import cn.quit5700.light.logic.ConnectorInteractionPolicy;
 
 import java.util.List;
 
 public final class RedstoneEnergyConnectorItem extends Item {
     private static final int CLICK_COOLDOWN_TICKS = 6;
     private static final String SELECTED_WORLD = "light_selected_world";
+    private static final String LINKED_POSITIONS = "light_linked_positions";
     private static final String SELECTED_POS = "light_selected_pos";
 
     public RedstoneEnergyConnectorItem(Properties properties) {
         super(properties);
     }
 
+    public static boolean canConnect(net.minecraft.world.level.block.Block block) {
+        return block instanceof RedstoneEnergyEmitterBlock
+                || block instanceof RedstoneEnergyRemoteSwitchBlock
+                || block instanceof RedstoneEnergySensorBlock;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (context.getPlayer() == null
-                || !ConnectorInteractionPolicy.shouldHandle(context.getPlayer().isShiftKeyDown())) {
+        if (context.getPlayer() == null || context.getPlayer().isSpectator()) {
             return InteractionResult.PASS;
         }
         Level world = context.getLevel();
@@ -66,6 +71,7 @@ public final class RedstoneEnergyConnectorItem extends Item {
         SelectedNode selected = readSelection(connector);
         if (selected == null) {
             writeSelection(connector, new SelectedNode(clicked.world(), clicked.pos()));
+            updateLinks(serverWorld,connector);
             notify(player, "message.quick_build.connector_selected", true, Component.translatable(displayName(clicked)));
             return InteractionResult.SUCCESS;
         }
@@ -95,7 +101,7 @@ public final class RedstoneEnergyConnectorItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);
-        if (!ConnectorInteractionPolicy.shouldHandle(user.isShiftKeyDown())) {
+        if (user.isSpectator()) {
             return InteractionResultHolder.pass(stack);
         }
         if (!world.isClientSide()) {
@@ -143,7 +149,7 @@ public final class RedstoneEnergyConnectorItem extends Item {
         tag.putInt("CustomModelData", 1);
     }
 
-    private static SelectedNode readSelection(ItemStack stack) {
+    public static SelectedNode readSelection(ItemStack stack) {
         var tag = stack.getTag();
         if (tag == null) return null;
         String world = tag.getString(SELECTED_WORLD);
@@ -151,11 +157,32 @@ public final class RedstoneEnergyConnectorItem extends Item {
         return new SelectedNode(world, BlockPos.of(tag.getLong(SELECTED_POS)));
     }
 
+    private static long[] linkedPositions(ItemStack stack) {
+        var tag = stack.getTag();
+        return tag == null ? new long[0] : tag.getLongArray(LINKED_POSITIONS);
+    }
+
+    public static boolean linked(ItemStack stack, BlockPos target) {
+        return java.util.Arrays.binarySearch(linkedPositions(stack),target.asLong()) >= 0;
+    }
+
+    public static void updateLinks(ServerLevel world, ItemStack stack) {
+        SelectedNode selection = readSelection(stack);
+        if (selection == null) return;
+        RedstoneEnergyState state = RedstoneEnergyState.get(world);
+        EnergyNode node = state.getNode(world, selection.pos())
+                .filter(found -> found.world().equals(selection.world())).orElse(null);
+        if (node == null) {clear(stack);return;}
+        long[] next = state.linkedPositions(node);
+        if (!java.util.Arrays.equals(linkedPositions(stack),next)) stack.getOrCreateTag().putLongArray(LINKED_POSITIONS,next);
+    }
+
     private static void clear(ItemStack stack) {
         var tag = stack.getTag();
         if (tag == null) return;
         tag.remove(SELECTED_WORLD);
         tag.remove(SELECTED_POS);
+        tag.remove(LINKED_POSITIONS);
         tag.remove("CustomModelData");
     }
 
@@ -179,5 +206,5 @@ public final class RedstoneEnergyConnectorItem extends Item {
         };
     }
 
-    private record SelectedNode(String world, BlockPos pos) {}
+    public record SelectedNode(String world, BlockPos pos) {}
 }

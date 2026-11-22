@@ -26,35 +26,35 @@ public final class LightLoadSmokeChecks {
             try {
                 var world=server.overworld();
                 if (phase.equals("prepare")) {
-                    for (int i=0;i<6;i++) {
+                    for (int i=0;i<5;i++) {
                         var pos=ORIGIN.offset(i,0,0);
-                        var block=i==3?LightBlocks.COPY_VARIABLE_CONSTANT_LIGHT:LightBlocks.VARIABLE_CONSTANT_LIGHT;
+                        var block=LightBlocks.VARIABLE_CONSTANT_LIGHT;
                         world.setBlock(pos,block.defaultBlockState().setValue(VariableConstantLightBlock.POWERED,i!=2),2|16);
                         var lamp=(VariableConstantLightBlockEntity)world.getBlockEntity(pos);
                         put(lamp,"radius",2);put(lamp,"spacing",3);
-                        put(lamp,"mode",VariableLightMode.values()[new int[]{1,2,0,2,3,4}[i]]);
+                        put(lamp,"mode",VariableLightMode.values()[new int[]{1,2,0,3,4}[i]]);
                         put(lamp,"area",LightBox.of(0,81,0,1,82,1));
                         lamp.setChanged();
                     }
                     server.saveEverything(false,true,true);
-                    System.out.println("Q5_LIGHT_LOAD_PREPARED: 6 lamps saved with historical and current modes");
+                    System.out.println("Q5_LIGHT_LOAD_PREPARED: 5 lamps saved with historical and current modes");
                 } else {
                     System.out.println("Q5_LIGHT_LOAD_VERIFY_BEGIN");
-                    for(int i=0;i<6;i++) {
+                    for(int i=0;i<5;i++) {
                         var pos=ORIGIN.offset(i,0,0);
                         var lamp=(VariableConstantLightBlockEntity)world.getBlockEntity(pos);
                         require(lamp!=null,"saved lamp missing");
                         require(lamp.radius()==2,"radius lost");
-                        require(lamp.spacing()==(i==3?3:1),"spacing policy changed");
-                        require(lamp.mode()==VariableLightMode.values()[new int[]{3,3,3,2,3,4}[i]],"mode migration wrong");
-                        require(lamp.isLegacy()==(i==3),"legacy isolation lost");
+                        require(lamp.spacing()==1,"spacing policy changed");
+                        require(lamp.mode()==VariableLightMode.values()[new int[]{3,3,3,3,4}[i]],"mode migration wrong");
+                        require(!lamp.isLegacy(),"legacy isolation lost");
                         require(!((Boolean)get(lamp,"migrationSavePending")),"migration save not completed");
-                        if(i!=3)require(LightBox.of(0,81,0,1,82,1).equals(lamp.area()),"area lost");
+                        require(LightBox.of(0,81,0,1,82,1).equals(lamp.area()),"area lost");
                         if(phase.equals("persist"))require(get(lamp,"retiredMode")==null,"migration not persisted to disk");
                     }
                     if(phase.equals("verify"))require(loadedChunkMarked,"migrated chunk was not marked for save");
                     server.saveEverything(false,true,true);
-                    System.out.println("Q5_LIGHT_LOAD_PASS: "+phase+" 6 lamps; disk reload, power, legacy, area and save verified");
+                    System.out.println("Q5_LIGHT_LOAD_PASS: "+phase+" 5 lamps; disk reload, power, mode, area and save verified");
                 }
             } catch(Throwable failure) {
                 System.out.println("Q5_LIGHT_LOAD_FAIL: "+phase); failure.printStackTrace();

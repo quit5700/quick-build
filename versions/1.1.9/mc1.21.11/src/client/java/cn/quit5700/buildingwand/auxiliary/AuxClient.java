@@ -28,6 +28,17 @@ public final class AuxClient {
   if(data.contains("Rows")){state=data;var parsedRows=new ArrayList<AuxRow>();for(var raw:data.getListOrEmpty("Rows"))parsedRows.add(new AuxRow((CompoundTag)raw));parsed=List.copyOf(parsedRows);}else data.forEach((key,value)->state.put(key,value));var ids=new HashSet<String>();for(var row:rows())ids.add(row.id());selected.retainAll(ids);if(!ids.contains(active))active=rows().isEmpty()?"":rows().getLast().id();
   var mc=Minecraft.getInstance();if(action.equals("open"))mc.setScreen(new AuxScreens.Main());else if(action.equals("box"))mc.setScreen(new AuxScreens.Box(data.getLongOr("OpenBox",0)));else if(ui instanceof AuxScreens.Main||ui instanceof AuxScreens.Box)ui.refresh();
  }
+ private static final cn.quit5700.buildingwand.client.SelectionWheelClient PICK_WHEEL=
+         new cn.quit5700.buildingwand.client.SelectionWheelClient();
+ public static BlockPos selectionPoint(Minecraft client){
+  return held && ui==null && imported==null && !transform ? PICK_WHEEL.target(target(client)) : null;
+ }
+ public static cn.quit5700.buildingwand.logic.DeleteBox selectionOutline(Minecraft client){
+  BlockPos point=selectionPoint(client);
+  if(first==null || point==null)return null;
+  var adjusted=PICK_WHEEL.adjusted();
+  return (adjusted==null?new cn.quit5700.buildingwand.client.SelectionWheelClient.Corners(first,second==null?point:second):adjusted).box();
+ }
  public static BlockPos target(Minecraft mc){return cn.quit5700.buildingwand.client.ClientWandController.buildingSelectionTarget(mc);}
  private static void tick(Minecraft mc){
   boolean holding=mc.player!=null&&mc.level!=null&&mc.player.getMainHandItem().is(ModItems.AUX_WAND);
@@ -48,22 +59,35 @@ public final class AuxClient {
    var transformed=new ArrayList<AuxRow>();for(var r:original){var copy=r.copy();AuxRotationGesture.apply(copy,rotations,pivot);copy.rotate(axis,pivot,turns);copy.translate(delta.getX(),delta.getY(),delta.getZ());transformed.add(copy);}preview=transformed;
    if(left)commitTransform();return;
   }
+  if(right && first!=null){first=null;second=null;PICK_WHEEL.clear();return;}
   if(right){var n=new CompoundTag();n.putBoolean("Open",true);send("query",n);return;}
   if(!left)return;
   if(state.getBooleanOr("Micro",false)){var row=rows().stream().filter(r->r.id().equals(active)).toList();var hit=pick(mc,row);if(hit!=null){var n=id(active);put(n,hit);send("micro",n);}return;}
   if(active.isEmpty()){mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("aux.q5.add_first"),true);return;}
-  BlockPos at=target(mc);if(second!=null){first=null;second=null;}if(first==null){first=at;second=null;hint("first_next");}else{var n=id(active);put(n,first);n.putInt("X2",at.getX());n.putInt("Y2",at.getY());n.putInt("Z2",at.getZ());send("create",n);second=at;}
+  BlockPos at=PICK_WHEEL.target(target(mc));
+  if(first==null){first=at;PICK_WHEEL.clear();hint("first_next");}
+  else if(second==null){second=at;PICK_WHEEL.clear();}
+  else{
+   var adjusted=PICK_WHEEL.adjusted();
+   var a=adjusted==null?first:adjusted.first();
+   var b=adjusted==null?second:adjusted.second();
+   var n=id(active);put(n,a);n.putInt("X2",b.getX());n.putInt("Y2",b.getY());n.putInt("Z2",b.getZ());send("create",n);
+   first=null;second=null;PICK_WHEEL.clear();
+  }
  }
  public static void put(CompoundTag n,BlockPos p){n.putInt("X",p.getX());n.putInt("Y",p.getY());n.putInt("Z",p.getZ());}
  private static BlockPos pick(Minecraft mc,List<AuxRow> rows){Vec3 eye=mc.player.getEyePosition(),look=mc.player.getLookAngle();for(double length=0;length<64;length+=.1){var pos=BlockPos.containing(eye.add(look.scale(length)));for(var row:rows){if(!row.data.getBooleanOr("Visible",true))continue;int[] local=row.local(pos);if(row.contains(local[0],local[1],local[2])){boolean boundary=false;for(var direction:net.minecraft.core.Direction.values()){var next=row.local(pos.relative(direction));if(!row.contains(next[0],next[1],next[2])){boundary=true;break;}}if(boundary)return pos;}}}return null;}
  public static void beginTransform(){original=rows().stream().filter(r->r.data.getBooleanOr("Placed",false)&&selected.contains(r.id())).map(AuxRow::copy).toList();if(original.isEmpty())return;first=null;second=null;baseTurns=0;rotations=new ListTag();moveBase=BlockPos.ZERO;wheel=BlockPos.ZERO;transform=true;attached=false;translate=false;turns=0;delta=BlockPos.ZERO;Minecraft.getInstance().setScreen(null);hint("connect_next");}
  private static double angle(Vec3 p){return axis==0?Math.atan2(p.y,p.z):axis==1?Math.atan2(p.z,p.x):Math.atan2(p.y,p.x);}
- public static boolean scroll(double amount){if(!transform||amount==0)return false;if(translate&&attached){Vec3 d=Minecraft.getInstance().player.getLookAngle().scale(amount>0?1:-1);wheel=wheel.offset((int)Math.round(d.x),(int)Math.round(d.y),(int)Math.round(d.z));}return true;}
+ public static boolean scroll(double amount){
+  var mc=Minecraft.getInstance();
+  return selectionPoint(mc)!=null && PICK_WHEEL.scroll(mc,amount,second==null?null:first,second);
+ }
  public static void hint(String key,Object... args){var player=Minecraft.getInstance().player;if(player!=null)player.displayClientMessage(net.minecraft.network.chat.Component.translatable("aux.q5."+key,args),false);}
  public static void freezeRotation(){if(turns!=0){var step=new CompoundTag();step.putInt("Axis",axis);step.putInt("Turns",turns);rotations.add(step);}turns=0;baseTurns=0;var mc=Minecraft.getInstance();yaw=mc.player.getYRot();pitch=mc.player.getXRot();startAngle=angle(mc.player.getEyePosition().subtract(Vec3.atCenterOf(pivot)));}
  public static void commitTransform(){if(!transform||!attached)return;freezeRotation();var n=ids(selected);n.put("Rotations",rotations.copy());n.putInt("Axis",axis);n.putInt("Turns",0);n.putInt("PX",pivot.getX());n.putInt("PY",pivot.getY());n.putInt("PZ",pivot.getZ());n.putInt("DX",delta.getX());n.putInt("DY",delta.getY());n.putInt("DZ",delta.getZ());send("transform",n);cancel();}
  public static Vec3 rayEnd(){if(!transform)return null;var mc=Minecraft.getInstance();return attached&&pivot!=null?Vec3.atCenterOf(pivot.offset(delta)):mc.player.getEyePosition().add(mc.player.getLookAngle().scale(64));}
- public static void cancel(){transform=false;attached=false;original=List.of();preview=List.of();imported=null;importBase=List.of();wheel=BlockPos.ZERO;moveBase=BlockPos.ZERO;baseTurns=0;turns=0;rotations=new ListTag();delta=BlockPos.ZERO;}
+ public static void cancel(){first=null;second=null;PICK_WHEEL.clear();transform=false;attached=false;original=List.of();preview=List.of();imported=null;importBase=List.of();wheel=BlockPos.ZERO;moveBase=BlockPos.ZERO;baseTurns=0;turns=0;rotations=new ListTag();delta=BlockPos.ZERO;}
  public static List<AuxRow> drawing(){
   var all=new ArrayList<AuxRow>();if(state.getBooleanOr("Shown",true)){if(!preview.isEmpty()){for(var r:rows())if(!transform||!selected.contains(r.id()))all.add(r);all.addAll(preview);}else all.addAll(rows());}
   var mc=Minecraft.getInstance();if(mc.level!=null)all.addAll(BuildProjection.rows(state,mc.level.dimension().identifier().toString()));return all;

@@ -45,6 +45,9 @@ public final class ClientWandController {
     private static ShapeMode buildingPointMode;
     private static PendingShape pendingBuilding;
 
+    private static cn.quit5700.buildingwand.logic.DeleteBox moveOutline;
+    public static cn.quit5700.buildingwand.logic.DeleteBox moveOutline(){return moveOutline;}
+    private static BlockPos moveWheelOffset = BlockPos.ZERO;
     private static Stage moveStage = Stage.IDLE;
     private static BlockPos moveFirst;
     private static BlockPos moveSecond;
@@ -61,6 +64,7 @@ public final class ClientWandController {
 
     public static void register() {
         ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
+            if (player.getMainHandItem().getItem() instanceof cn.quit5700.light.item.RedstoneEnergyConnectorItem) return true;
             ItemStack stack = player.getMainHandItem();
             return stack.is(ModItems.BUILDING_WAND) || stack.is(ModItems.MOVE_WAND) || stack.is(ModItems.DELETE_WAND);
         });
@@ -184,6 +188,23 @@ public final class ClientWandController {
                     shift, ctrl, alt, hit, buildingTarget);
         } else if (moveWand) {
             tickMoveWand(client, attackPressed, usePressed, shift, ctrl, selectionTarget);
+        } else if (stack.is(ModItems.AUX_WAND)) {
+            var point=cn.quit5700.buildingwand.aux.AuxClient.selectionPoint(client);
+            if(point==null)WandPreviewState.clear();else WandPreviewState.set(List.of(point),WandPreviewState.PreviewColor.WHITE);
+        } else if (stack.getItem() instanceof cn.quit5700.light.item.RedstoneEnergyConnectorItem) {
+            var selected = cn.quit5700.light.item.RedstoneEnergyConnectorItem.readSelection(stack);
+            if (selected == null || !selected.world().equals(client.level.dimension().identifier().toString())) {
+                WandPreviewState.clear();
+            } else {
+                WandPreviewState.set(List.of(selected.pos()),WandPreviewState.PreviewColor.BLUE);
+                if (hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK
+                        && !block.getBlockPos().equals(selected.pos())
+                        && cn.quit5700.light.item.RedstoneEnergyConnectorItem.canConnect(client.level.getBlockState(block.getBlockPos()).getBlock())) {
+                    String hint=cn.quit5700.light.item.RedstoneEnergyConnectorItem.linked(stack,block.getBlockPos())
+                            ? "qb.connector.disconnect_hint" : "qb.connector.connect_hint";
+                    client.player.displayClientMessage(Component.translatable(hint),true);
+                }
+            }
         } else {
             WandPreviewState.clear();
             buildingDrawing = null;
@@ -314,6 +335,72 @@ public final class ClientWandController {
         ClientPlayNetworking.send(new WandNetworking.PlaceSinglePayload(drawing.current()));
     }
 
+    public static boolean scrollBuild(double amount) {
+        Minecraft client=Minecraft.getInstance();
+        if(client.player==null)return false;
+        if(client.player.getMainHandItem().is(ModItems.BUILDING_WAND))return BuildWandClient.scroll(client,amount);
+        return client.player.getMainHandItem().is(ModItems.DELETE_WAND)&&DeleteWandClient.scroll(client,amount);
+    }
+
+    public static boolean scrollMove(double amount) {
+        Minecraft client = Minecraft.getInstance();
+        if (amount == 0 || client.screen != null || client.player == null
+                || !client.player.getMainHandItem().is(ModItems.MOVE_WAND)) return false;
+        Vec3 look = client.player.getLookAngle();
+        Vec3 eye = client.player.getEyePosition();
+        var geometry = new double[]{look.x, look.y, look.z};
+        int axis = cn.quit5700.buildingwand.logic.SelectionWheel.axis(look.x, look.y, look.z);
+        int steps = (int)Math.min(64, Math.max(1, Math.round(Math.abs(amount))));
+        int delta = (geometry[axis] >= 0 ? steps : -steps) * (amount > 0 ? 1 : -1);
+        if (!hasMoveMemory && (moveStage == Stage.IDLE || moveStage == Stage.FIRST_POINT)) {
+            moveWheelOffset = offsetAxis(moveWheelOffset, axis, delta);
+            return true;
+        }
+        if (moveStage == Stage.SELECTION_ADJUSTING && moveFirst != null && moveSecond != null) {
+            int[] a = {moveFirst.getX(),moveFirst.getY(),moveFirst.getZ()};
+            int[] b = {moveSecond.getX(),moveSecond.getY(),moveSecond.getZ()};
+            int[] low = new int[3], high = new int[3];
+            for (int i = 0; i < 3; i++) { low[i]=Math.min(a[i],b[i]); high[i]=Math.max(a[i],b[i]); }
+            int face = cn.quit5700.buildingwand.logic.SelectionWheel.face(new double[]{eye.x,eye.y,eye.z}, geometry, low, high);
+            if (face >= 0) {
+                int normal = face / 2;
+                int shift = (geometry[normal] >= 0 ? steps : -steps) * (amount > 0 ? 1 : -1);
+                boolean lowSide = face % 2 == 0;
+                if (lowSide) low[normal] = Math.min(high[normal], low[normal] + shift);
+                else high[normal] = Math.max(low[normal], high[normal] + shift);
+                for (int i = 0; i < 3; i++) {
+                    boolean forward = a[i] <= b[i];
+                    a[i] = forward ? low[i] : high[i];
+                    b[i] = forward ? high[i] : low[i];
+                }
+                moveFirst = new BlockPos(a[0],a[1],a[2]);
+                moveSecond = new BlockPos(b[0],b[1],b[2]);
+                refreshMoveSelectionPreview();
+            }
+            return true;
+        }
+        if (moveStage == Stage.DESTINATION_LOCKED && pendingMove != null) {
+            var visible = WandPreviewState.positions();
+            if (visible.isEmpty()) return true;
+            int[] low = {Integer.MAX_VALUE,Integer.MAX_VALUE,Integer.MAX_VALUE};
+            int[] high = {Integer.MIN_VALUE,Integer.MIN_VALUE,Integer.MIN_VALUE};
+            for (BlockPos pos : visible) {
+                int[] xyz = {pos.getX(),pos.getY(),pos.getZ()};
+                for (int i=0;i<3;i++){low[i]=Math.min(low[i],xyz[i]);high[i]=Math.max(high[i],xyz[i]);}
+            }
+            if(cn.quit5700.buildingwand.logic.SelectionWheel.face(new double[]{eye.x,eye.y,eye.z},geometry,low,high)>=0){
+                pendingMove = pendingMove.move(axis==0?delta:0,axis==1?delta:0,axis==2?delta:0);
+                refreshMovePreview();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static BlockPos offsetAxis(BlockPos base,int axis,int delta) {
+        return base.offset(axis==0?delta:0,axis==1?delta:0,axis==2?delta:0);
+    }
+
     private static void tickMoveWand(
             Minecraft client,
             boolean attackPressed,
@@ -332,6 +419,12 @@ public final class ClientWandController {
             return;
         }
         if (usePressed && ctrl) return;
+        if (usePressed && (moveStage == Stage.FIRST_POINT || moveStage == Stage.SELECTION_ADJUSTING) && !hasMoveMemory) {
+            resetMoveClientState();
+            WandPreviewState.clear();
+            return;
+        }
+        if (!hasMoveMemory && (moveStage == Stage.IDLE || moveStage == Stage.FIRST_POINT)) target = target.offset(moveWheelOffset);
         if (usePressed) {
             if (hasMoveMemory && moveFirst != null && moveSecond != null
                     && moveStage != Stage.EXECUTE_PENDING) {
@@ -345,15 +438,17 @@ public final class ClientWandController {
             }
         }
 
+        moveOutline=null;
         if (moveStage == Stage.SELECTION_ADJUSTING || moveStage == Stage.CAPTURE_PENDING) {
             refreshMoveSelectionPreview();
-        } else if (moveStage == Stage.MOVE_PREVIEW || moveStage == Stage.EXECUTE_PENDING) {
+        } else if (moveStage == Stage.MOVE_PREVIEW || moveStage == Stage.DESTINATION_LOCKED || moveStage == Stage.EXECUTE_PENDING) {
             refreshMovePreview();
         }
 
         if (!attackPressed) {
             if (moveStage == Stage.FIRST_POINT) {
-                WandPreviewState.set(List.of(moveFirst, target), WandPreviewState.PreviewColor.BLUE);
+                moveOutline=new SelectionWheelClient.Corners(moveFirst,target).box();
+                WandPreviewState.set(List.of(target), WandPreviewState.PreviewColor.WHITE);
             } else if (moveStage == Stage.IDLE || moveStage == Stage.RECORDED) {
                 WandPreviewState.set(List.of(target), WandPreviewState.PreviewColor.WHITE);
             }
@@ -363,18 +458,21 @@ public final class ClientWandController {
         switch (MoveWandFlow.leftAction(moveStage, hasMoveMemory, pendingMove != null)) {
             case RECORD_FIRST -> {
                 moveFirst = target;
+                moveWheelOffset = BlockPos.ZERO;
                 moveSecond = null;
                 moveStage = Stage.FIRST_POINT;
                 WandPreviewState.set(List.of(moveFirst), WandPreviewState.PreviewColor.BLUE);
                 client.player.displayClientMessage(Component.translatable("text.quick_build.169"),true);
                 client.player.displayClientMessage(Component.translatable("text.quick_build.164"),false);
             }
+            case LOCK_SELECTION -> {
+                moveSecond = target;
+                moveWheelOffset = BlockPos.ZERO;
+                moveStage = Stage.SELECTION_ADJUSTING;
+                refreshMoveSelectionPreview();
+            }
+            case LOCK_DESTINATION -> moveStage = Stage.DESTINATION_LOCKED;
             case CAPTURE_SELECTION -> {
-                if (moveStage == Stage.FIRST_POINT) {
-                    moveSecond = target;
-                    refreshMoveSelectionPreview();
-                    client.player.displayClientMessage(Component.translatable("text.quick_build.168"),true);
-                }
                 moveStage = Stage.CAPTURE_PENDING;
                 ClientPlayNetworking.send(new WandNetworking.CaptureMoveSelectionPayload(moveFirst, moveSecond));
             }
@@ -440,7 +538,7 @@ public final class ClientWandController {
             refreshMoveSelectionPreview();
             return;
         }
-        if (moveStage != Stage.MOVE_PREVIEW || pendingMove == null) {
+        if ((moveStage != Stage.MOVE_PREVIEW && moveStage != Stage.DESTINATION_LOCKED) || pendingMove == null) {
             return;
         }
 
@@ -502,8 +600,8 @@ public final class ClientWandController {
         if (moveFirst == null || moveSecond == null) {
             return;
         }
-        List<BlockPos> positions = ShapeBuilder.between(moveFirst, moveSecond, ShapeMode.SOLID);
-        WandPreviewState.set(positions, moveSelectionColor(positions));
+        moveOutline=new SelectionWheelClient.Corners(moveFirst,moveSecond).box();
+        WandPreviewState.clear();
     }
 
     private static void refreshMovePreview() {
@@ -717,6 +815,8 @@ public final class ClientWandController {
 
     private static void resetMoveClientState() {
         moveStage = Stage.IDLE;
+        moveOutline=null;
+        moveWheelOffset = BlockPos.ZERO;
         moveFirst = null;
         moveSecond = null;
         moveSource = List.of();

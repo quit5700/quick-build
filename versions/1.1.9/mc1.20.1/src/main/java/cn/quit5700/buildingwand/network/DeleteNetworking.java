@@ -17,12 +17,16 @@ public final class DeleteNetworking {
         LegacyWandPackets.serverReceiver(Request.ID,Request::read,(p,c)->c.server().execute(()->DeleteWandServer.handle(c.player(),p)));
         DeleteWandServer.register();
     }
-    public record Request(int action,BlockPos pos,long revision,long sequence) implements LegacyWandPayload {
+    public record Request(int action,BlockPos pos,long revision,long sequence,BlockPos adjustedFirst,BlockPos adjustedSecond) implements LegacyWandPayload {
+        public Request(int action,BlockPos pos,long revision,long sequence){this(action,pos,revision,sequence,null,null);}
         public static final net.minecraft.resources.ResourceLocation ID=BuildingWandMod.id("delete_request");
         
         public net.minecraft.resources.ResourceLocation id(){return ID;}
-        public void write(FriendlyByteBuf b){b.writeVarInt(action);b.writeBlockPos(pos);b.writeLong(revision);b.writeLong(sequence);}
-        public static Request read(FriendlyByteBuf b){return new Request(b.readVarInt(),b.readBlockPos(),b.readLong(),b.readLong());}
+        public void write(FriendlyByteBuf b){b.writeVarInt(action);b.writeBlockPos(pos);b.writeLong(revision);b.writeLong(sequence);b.writeBoolean(adjustedFirst!=null);if(adjustedFirst!=null){b.writeBlockPos(adjustedFirst);b.writeBlockPos(adjustedSecond);}}
+        public static Request read(FriendlyByteBuf b){int action=b.readVarInt();BlockPos pos=b.readBlockPos();
+            long revision=b.readLong(),sequence=b.readLong();
+            if(!b.readBoolean())return new Request(action,pos,revision,sequence);
+            return new Request(action,pos,revision,sequence,b.readBlockPos(),b.readBlockPos());}
     }
     public record State(String dimension,int stage,BlockPos first,BlockPos second,long revision,long sequence,boolean checking,boolean insufficient,long capacity) implements LegacyWandPayload {
         public static final net.minecraft.resources.ResourceLocation ID=BuildingWandMod.id("delete_state");

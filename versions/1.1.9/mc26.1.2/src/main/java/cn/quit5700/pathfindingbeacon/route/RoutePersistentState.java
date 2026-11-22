@@ -77,6 +77,7 @@ public final class RoutePersistentState extends SavedData {
             entry.putInt("Number", node.number());
             entry.putIntArray("PlacedBy", UUIDUtil.uuidToIntArray(node.placedBy()));
             entry.putBoolean("Active", node.active());
+            entry.putLong("Sequence", node.sequence());
             nodes.add(entry);
         });
         nbt.put("Nodes", nodes);
@@ -103,6 +104,17 @@ public final class RoutePersistentState extends SavedData {
         });
         nbt.put("Edges", edges);
         nbt.putLong("NextEdgeOrder", snapshot.nextEdgeOrder());
+        snapshot.nextNodeSequences().forEach((number, sequence) -> nbt.putLong("NextSequence"+number, sequence));
+        ListTag guideList=new ListTag();
+        snapshot.guides().forEach((number,guide)->{
+            CompoundTag entry=new CompoundTag();
+            entry.putInt("Number",number);entry.putInt("Mode",guide.mode());
+            if(guide.baseline()!=null)entry.putInt("Baseline",guide.baseline());
+            entry.putBoolean("Horizontal",guide.horizontal());entry.putBoolean("Vertical",guide.vertical());
+            entry.putLong("CircleBase",guide.circleBase());entry.putLong("CircleEnd",guide.circleEnd());
+            entry.putBoolean("Tangents",guide.tangents());guideList.add(entry);
+        });
+        nbt.put("Guides",guideList);
         return nbt;
     }
 
@@ -122,7 +134,7 @@ public final class RoutePersistentState extends SavedData {
                     entry.getIntOr("Number", 0),
                     readUuid(entry, "PlacedBy"),
                     readPosition(entry),
-                    entry.getBooleanOr("Active", false)
+                    entry.getBooleanOr("Active", false), entry.getLongOr("Sequence", 0L)
             ));
         }
 
@@ -150,12 +162,24 @@ public final class RoutePersistentState extends SavedData {
             ));
         }
 
+        Map<Integer, Long> nextSequences = new HashMap<>();
+        for (int number=1; number<=30; number++) {
+            long next = nbt.getLongOr("NextSequence"+number, 0L);
+            if (next > 0) nextSequences.put(number, next);
+        }
+        Map<Integer,RouteGuideSettings> guides=new HashMap<>();
+        ListTag guideList=nbt.getListOrEmpty("Guides");
+        for(int i=0;i<guideList.size();i++){
+            var entry=guideList.getCompoundOrEmpty(i);
+            int number=entry.getIntOr("Number",0);
+            if(number>=1 && number<=30)guides.put(number,new RouteGuideSettings(entry.getIntOr("Mode",0),entry.contains("Baseline")?entry.getIntOr("Baseline",0):null,entry.getBooleanOr("Horizontal",false),entry.getBooleanOr("Vertical",false),entry.getLongOr("CircleBase",0L),entry.getLongOr("CircleEnd",0L),entry.getBooleanOr("Tangents",false)));
+        }
         RouteSnapshot snapshot = new RouteSnapshot(
                 owners,
                 nodes,
                 orders,
                 edges,
-                Math.max(1L, nbt.getLongOr("NextEdgeOrder", 1L))
+                Math.max(1L, nbt.getLongOr("NextEdgeOrder", 1L)), nextSequences, guides
         );
         return new RoutePersistentState(RouteData.fromSnapshot(snapshot));
     }

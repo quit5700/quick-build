@@ -10,8 +10,13 @@ import org.joml.Matrix4f;
 
 public final class BuildBoxRenderer {
     public static void register(){WorldRenderEvents.AFTER_TRANSLUCENT.register(context->{
-        DeleteBox box=BuildWandClient.box();Minecraft client=Minecraft.getInstance();
-        if(box==null || client.player==null || !client.player.getMainHandItem().is(cn.quit5700.buildingwand.registry.ModItems.BUILDING_WAND) || context.matrixStack()==null)return;
+        Minecraft client=Minecraft.getInstance();
+        if(client.player==null)return;
+        var item=client.player.getMainHandItem();
+        DeleteBox box=item.is(cn.quit5700.buildingwand.registry.ModItems.BUILDING_WAND)?BuildWandClient.box()
+                :item.is(cn.quit5700.buildingwand.registry.ModItems.MOVE_WAND)?ClientWandController.moveOutline()
+                :item.is(cn.quit5700.buildingwand.registry.ModItems.AUX_WAND)?cn.quit5700.buildingwand.aux.AuxClient.selectionOutline(client):null;
+        if(box==null || client.player==null || context.matrixStack()==null)return;
         Vec3 camera=context.camera().getPosition();
         float x1=(float)(box.minX()-camera.x),y1=(float)(box.minY()-camera.y),z1=(float)(box.minZ()-camera.z);
         float x2=(float)((long)box.maxX()+1-camera.x),y2=(float)((long)box.maxY()+1-camera.y),z2=(float)((long)box.maxZ()+1-camera.z);

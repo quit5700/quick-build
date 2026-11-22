@@ -80,7 +80,7 @@ public final class VariableConstantLightBlockEntity extends BlockEntity implemen
     }
 
     public VariableLightMode mode() { return mode; }
-    public boolean isLegacy() { return getBlockState().is(cn.quit5700.light.registry.LightBlocks.COPY_VARIABLE_CONSTANT_LIGHT); }
+    public boolean isLegacy() { return false; }
 
     @Override
     public void setLevel(Level level) {
@@ -141,7 +141,7 @@ public final class VariableConstantLightBlockEntity extends BlockEntity implemen
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable(isLegacy() ? "block.light.copy_variable_constant_light" : "screen.quick_build.variable_light_title");
+        return Component.translatable("screen.quick_build.variable_light_title");
     }
 
     @Override

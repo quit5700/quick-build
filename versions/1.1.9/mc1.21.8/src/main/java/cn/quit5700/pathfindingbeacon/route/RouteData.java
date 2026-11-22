@@ -14,10 +14,23 @@ public final class RouteData {
     private final Map<RoutePosition, RouteNode> nodes = new LinkedHashMap<>();
     private final Map<Integer, ArrayList<RoutePosition>> orders = new HashMap<>();
     private final Map<Integer, LinkedHashMap<EdgeKey, RouteEdge>> edges = new HashMap<>();
+    private final Map<Integer, Long> nextNodeSequences = new HashMap<>();
+    private final Map<Integer, RouteGuideSettings> guides=new HashMap<>();
     private long nextEdgeOrder = 1L;
 
     public UUID owner(int number) {
         return owners.get(number);
+    }
+
+    public RouteGuideSettings guide(int number) { return guides.getOrDefault(number,RouteGuideSettings.DEFAULT); }
+    public Map<Integer,RouteGuideSettings> guides() { return Map.copyOf(guides); }
+    public void setGuide(int number,RouteGuideSettings value) {
+        if(number<1 || number>30)throw new IllegalArgumentException("Route number");
+        if(value.equals(RouteGuideSettings.DEFAULT))guides.remove(number);else guides.put(number,value);
+    }
+    public RouteNode sequence(int number,long sequence) {
+        for(RouteNode node:nodes.values())if(node.number()==number && node.sequence()==sequence)return node;
+        return null;
     }
 
     public RouteNode node(RoutePosition position) {
@@ -48,14 +61,26 @@ public final class RouteData {
                 List.copyOf(nodes.values()),
                 Map.copyOf(orderCopy),
                 List.copyOf(allEdges()),
-                nextEdgeOrder
+                nextEdgeOrder, Map.copyOf(nextNodeSequences), Map.copyOf(guides)
         );
     }
 
     public static RouteData fromSnapshot(RouteSnapshot snapshot) {
         RouteData data = new RouteData();
         data.owners.putAll(snapshot.owners());
-        snapshot.nodes().forEach(node -> data.nodes.put(node.position(), node));
+        data.nextNodeSequences.putAll(snapshot.nextNodeSequences());
+        data.guides.putAll(snapshot.guides());
+        for (RouteNode node : snapshot.nodes()) {
+            if (node.sequence() > 0 && node.sequence() < Long.MAX_VALUE) {
+                data.nextNodeSequences.merge(node.number(), node.sequence()+1, Math::max);
+            }
+        }
+        for (RouteNode node : snapshot.nodes()) {
+            RouteNode restored = node.sequence() > 0 ? node : new RouteNode(
+                    node.number(), node.placedBy(), node.position(), node.active(),
+                    data.allocateNodeSequence(node.number()));
+            data.nodes.put(node.position(), restored);
+        }
         snapshot.orders().forEach((number, order) ->
                 data.orders.put(number, new ArrayList<>(order)));
         snapshot.edges().forEach(edge -> data.mutableEdges(edge.number()).put(
@@ -77,11 +102,20 @@ public final class RouteData {
         restored.edges.forEach((number, routeEdges) ->
                 edges.put(number, new LinkedHashMap<>(routeEdges)));
         nextEdgeOrder = restored.nextEdgeOrder;
+        nextNodeSequences.clear();
+        nextNodeSequences.putAll(restored.nextNodeSequences);
+        guides.clear();guides.putAll(restored.guides);
     }
 
     public boolean hasEdge(int number, RoutePosition first, RoutePosition second) {
         return edges.computeIfAbsent(number, ignored -> new LinkedHashMap<>())
                 .containsKey(new EdgeKey(first, second));
+    }
+
+    long allocateNodeSequence(int number) {
+        long sequence = nextNodeSequences.getOrDefault(number, 1L);
+        nextNodeSequences.put(number, Math.incrementExact(sequence));
+        return sequence;
     }
 
     long nextEdgeOrder() {

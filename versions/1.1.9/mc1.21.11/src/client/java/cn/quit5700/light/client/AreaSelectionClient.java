@@ -22,16 +22,19 @@ public final class AreaSelectionClient {
     private static boolean selecting,waiting,pinned;
     private static BlockPos first;
     private static LightBox preview;
+    private static LightBox savedPreview;
+    private static BlockPos wheelOffset=BlockPos.ZERO, lockedFirst, lockedSecond;
+    private static void clearWheel(){wheelOffset=BlockPos.ZERO;lockedFirst=null;lockedSecond=null;}
     private static int timeout;
-    private static boolean wasAttack,wasUse,dragging,confirmWaiting;
+    private static boolean wasAttack,wasUse,confirmWaiting;
     private static final cn.quit5700.light.logic.WandAreaGesture<BlockPos> GESTURE=new cn.quit5700.light.logic.WandAreaGesture<>();
     private static final java.util.concurrent.atomic.AtomicReference<AreaSelectionNetworking.Preview> PENDING=new java.util.concurrent.atomic.AtomicReference<>();
     private AreaSelectionClient() { }
     public static boolean isSelecting(){return selecting;}
     public static void cancelForDeletionWand(){
         if(!selecting)return;
-        selecting=false;waiting=false;confirmWaiting=false;dragging=false;first=null;preview=null;timeout=0;
-        GESTURE.clear();cn.quit5700.buildingwand.client.WandPreviewState.clear();
+        selecting=false;waiting=false;confirmWaiting=false;first=null;preview=null;savedPreview=null;timeout=0;
+        GESTURE.clear();clearWheel();cn.quit5700.buildingwand.client.WandPreviewState.clear();
         ClientPlayNetworking.send(new AreaSelectionNetworking.Pick(BlockPos.ZERO,true));
     }
     public static boolean rangeShown(){return pinned;}
@@ -39,8 +42,40 @@ public final class AreaSelectionClient {
     public static void requestRange(){pinned=true;}
     private static BlockPos target(Minecraft client) {
         if(client.player==null)return null;
-        return cn.quit5700.buildingwand.client.ClientWandController.buildingSelectionTarget(client);
+        HitResult hit=client.player.pick(64,0.0F,false);
+        BlockPos point=hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK
+                ? block.getBlockPos() : cn.quit5700.buildingwand.client.ClientWandController.buildingSelectionTarget(client);
+        return point.offset(wheelOffset);
     }
+    public static boolean scrollSelection(double amount){
+        var client=Minecraft.getInstance();
+        if(!selecting || amount==0 || client.player==null || !client.mouseHandler.isMouseGrabbed())return false;
+        if(waiting)return true;
+        Vec3 look=client.player.getLookAngle(),eye=client.player.getEyePosition();
+        double[] direction={look.x,look.y,look.z};
+        int steps=(int)Math.min(64,Math.max(1,Math.round(Math.abs(amount))));
+        steps*=amount>0?1:-1;
+        if(lockedSecond==null){
+            int axis=cn.quit5700.buildingwand.logic.SelectionWheel.axis(look.x,look.y,look.z);
+            int delta=direction[axis]>=0?steps:-steps;
+            wheelOffset=wheelOffset.offset(axis==0?delta:0,axis==1?delta:0,axis==2?delta:0);
+            return true;
+        }
+        int[] a={lockedFirst.getX(),lockedFirst.getY(),lockedFirst.getZ()};
+        int[] b={lockedSecond.getX(),lockedSecond.getY(),lockedSecond.getZ()};
+        int[] low=new int[3],high=new int[3];
+        for(int i=0;i<3;i++){low[i]=Math.min(a[i],b[i]);high[i]=Math.max(a[i],b[i]);}
+        int face=cn.quit5700.buildingwand.logic.SelectionWheel.face(new double[]{eye.x,eye.y,eye.z},direction,low,high);
+        if(face<0)return true;
+        int axis=face/2,delta=direction[axis]>=0?steps:-steps;
+        boolean lower=face%2==0,forward=a[axis]<=b[axis];
+        if(lower)low[axis]=Math.max(high[axis]-LightBox.MAX_SIDE+1,Math.min(high[axis],low[axis]+delta));
+        else high[axis]=Math.min(low[axis]+LightBox.MAX_SIDE-1,Math.max(low[axis],high[axis]+delta));
+        a[axis]=forward?low[axis]:high[axis];b[axis]=forward?high[axis]:low[axis];
+        lockedFirst=new BlockPos(a[0],a[1],a[2]);lockedSecond=new BlockPos(b[0],b[1],b[2]);
+        return true;
+    }
+
     public static void initialize() {
         ClientPlayNetworking.registerGlobalReceiver(AreaSelectionNetworking.Preview.ID,(payload,context)->PENDING.set(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->PENDING.set(new AreaSelectionNetworking.Preview(false,null,null)));
@@ -53,22 +88,29 @@ public final class AreaSelectionClient {
             var payload=PENDING.getAndSet(null);
             if(payload!=null){
                 boolean beginning=payload.selecting() && !selecting;
-                if(beginning || !payload.selecting()) {GESTURE.clear();dragging=false;}
+                if(beginning) savedPreview=payload.first()!=null && payload.second()!=null
+                        ? box(payload.first(),payload.second()) : null;
+                if(!payload.selecting())savedPreview=null;
+                boolean firstRejected = payload.selecting() && payload.first() == null && payload.second() == null;
+                if (beginning || !payload.selecting() || firstRejected) {
+                    GESTURE.clear();
+                    clearWheel();
+                }
                 else if(confirmWaiting)GESTURE.reject();
                 confirmWaiting=false;
                 selecting=payload.selecting();pinned=AreaSelectionRules.pinPreview(selecting,payload.pinned(),payload.first()!=null && payload.second()!=null);waiting=false;timeout=selecting?12000:0;
                 first=selecting && payload.second()==null?payload.first():null;
                 preview=payload.first()!=null && payload.second()!=null ? box(payload.first(),payload.second()) : first==null?null:box(first,first);
             }
-            if(client.level==null){selecting=false;pinned=false;preview=null;GESTURE.clear();cn.quit5700.buildingwand.client.WandPreviewState.clear();return;}
+            if(client.level==null){selecting=false;pinned=false;preview=null;savedPreview=null;GESTURE.clear();clearWheel();cn.quit5700.buildingwand.client.WandPreviewState.clear();return;}
             boolean attack=client.options.keyAttack.isDown(),use=client.options.keyUse.isDown();
-            boolean pressed=attack && !wasAttack,released=!attack && wasAttack;
-            boolean cancel=use && !wasUse && client.options.keyShift.isDown();
+            boolean pressed=attack && !wasAttack;
+            boolean cancel=use && !wasUse;
             wasAttack=attack;wasUse=use;
             if(timeout>0)timeout--;
             if(selecting && (cancel || org.lwjgl.glfw.GLFW.glfwGetKey(client.getWindow().handle(),org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE)==org.lwjgl.glfw.GLFW.GLFW_PRESS || timeout==0)) {
-                selecting=false;waiting=false;first=null;preview=null;
-                GESTURE.clear();cn.quit5700.buildingwand.client.WandPreviewState.clear();
+                selecting=false;waiting=false;first=null;preview=null;savedPreview=null;
+                GESTURE.clear();clearWheel();cn.quit5700.buildingwand.client.WandPreviewState.clear();
                 ClientPlayNetworking.send(new AreaSelectionNetworking.Pick(BlockPos.ZERO,true));
             }
             if(!AreaSelectionRules.showPreview(selecting,pinned))preview=null;
@@ -76,17 +118,20 @@ public final class AreaSelectionClient {
             if(selecting && point!=null) {
                 cn.quit5700.buildingwand.client.WandPreviewState.set(java.util.List.of(point),cn.quit5700.buildingwand.client.WandPreviewState.PreviewColor.WHITE);
                 if(pressed && !waiting) {
-                    var action=GESTURE.press(point);dragging=action!=cn.quit5700.light.logic.WandAreaGesture.Action.CONFIRM;
-                    if(action!=cn.quit5700.light.logic.WandAreaGesture.Action.NONE) {
-                        waiting=true;
-                        confirmWaiting=action==cn.quit5700.light.logic.WandAreaGesture.Action.CONFIRM;
-                        ClientPlayNetworking.send(new AreaSelectionNetworking.Pick(action==cn.quit5700.light.logic.WandAreaGesture.Action.FIRST?point:GESTURE.pending(),false));
+                    if(GESTURE.first()==null) {
+                        GESTURE.press(point);
+                        waiting=true;wheelOffset=BlockPos.ZERO;
+                        ClientPlayNetworking.send(new AreaSelectionNetworking.Pick(point,false));
+                    } else if(lockedSecond==null) {
+                        lockedFirst=GESTURE.first();lockedSecond=point;wheelOffset=BlockPos.ZERO;
+                    } else {
+                        waiting=true;confirmWaiting=true;
+                        ClientPlayNetworking.send(new AreaSelectionNetworking.Pick(lockedSecond,false,lockedFirst));
                     }
                 }
-                if(released && dragging){GESTURE.release(point);dragging=false;}
-                BlockPos start=GESTURE.first();
+                BlockPos start=lockedFirst==null?GESTURE.first():lockedFirst;
                 if(start!=null) {
-                    BlockPos end=GESTURE.pending()!=null?GESTURE.pending():point;
+                    BlockPos end=lockedSecond==null?point:lockedSecond;
                     try {preview=box(start,end);}catch(IllegalArgumentException ignored){preview=box(start,start);}
                 }
             } else if(payload!=null) {
@@ -95,16 +140,14 @@ public final class AreaSelectionClient {
         });
         WorldRenderEvents.BEFORE_TRANSLUCENT.register(context->{
             LightBox box=preview;
+            LightBox previous=savedPreview;
             var client=Minecraft.getInstance();
-            if(box==null || context.matrices()==null)return;
+            if((box==null && previous==null) || context.matrices()==null)return;
             Vec3 camera=camera(client);
             var pose=context.matrices();pose.pushPose();pose.translate(-camera.x,-camera.y,-camera.z);
             context.commandQueue().submitCustomGeometry(pose,RenderTypes.debugQuads(),(p,buffer)->{
-                if(box==null)return;
-                float a=box.minX(),b=box.minY(),c=box.minZ(),d=box.maxX()+1,e=box.maxY()+1,f=box.maxZ()+1,t=.025f;
-                for(float y:new float[]{b,e})for(float z:new float[]{c,f})cuboid(buffer,p.pose(),a,y-t,z-t,d,y+t,z+t,0xDC1EF0FF);
-                for(float x:new float[]{a,d})for(float z:new float[]{c,f})cuboid(buffer,p.pose(),x-t,b,z-t,x+t,e,z+t,0xDC1EF0FF);
-                for(float x:new float[]{a,d})for(float y:new float[]{b,e})cuboid(buffer,p.pose(),x-t,y-t,c,x+t,y+t,f,0xDC1EF0FF);
+                if(previous!=null)drawBox(buffer,p.pose(),previous,0xDCE8B356);
+                if(box!=null && !box.equals(previous))drawBox(buffer,p.pose(),box,0xDCFFFFFF);
             });pose.popPose();
         });
     }
@@ -115,6 +158,12 @@ public final class AreaSelectionClient {
             try{return ((Camera)client.gameRenderer.getClass().getMethod("getMainCamera").invoke(client.gameRenderer)).position();}
             catch(ReflectiveOperationException fallback){return client.getCameraEntity()==null?Vec3.ZERO:client.getCameraEntity().position();}
         }
+    }
+    private static void drawBox(VertexConsumer buffer, Matrix4f matrix, LightBox box, int color) {
+        float a=box.minX(),b=box.minY(),c=box.minZ(),d=box.maxX()+1,e=box.maxY()+1,f=box.maxZ()+1,t=.025f;
+        for(float y:new float[]{b,e})for(float z:new float[]{c,f})cuboid(buffer,matrix,a,y-t,z-t,d,y+t,z+t,color);
+        for(float x:new float[]{a,d})for(float z:new float[]{c,f})cuboid(buffer,matrix,x-t,b,z-t,x+t,e,z+t,color);
+        for(float x:new float[]{a,d})for(float y:new float[]{b,e})cuboid(buffer,matrix,x-t,y-t,c,x+t,y+t,f,color);
     }
     private static void cuboid(VertexConsumer v,Matrix4f m,float a,float b,float c,float d,float e,float f,int color){
         quad(v,m,color,a,b,c,d,b,c,d,e,c,a,e,c);quad(v,m,color,d,b,f,a,b,f,a,e,f,d,e,f);

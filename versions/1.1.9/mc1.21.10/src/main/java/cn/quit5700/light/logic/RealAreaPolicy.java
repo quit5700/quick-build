@@ -53,6 +53,12 @@ public final class RealAreaPolicy {
         return new AreaSelectionRules.Point(box.minX()+((cell/sy)%sx)*SPARSE_STEP,
                 box.minY()+(cell%sy)*SPARSE_STEP,box.minZ()+(cell/(sy*sx))*SPARSE_STEP);
     }
+    public record Advance(int cursor, boolean skipped, boolean retry, boolean complete) {}
+    public static Advance advance(int index,int count,boolean previouslySkipped,boolean loaded) {
+        boolean skipped=previouslySkipped||!loaded;
+        if(index+1<count)return new Advance(index+1,skipped,false,false);
+        return skipped?new Advance(0,false,true,false):new Advance(0,false,false,true);
+    }
     public static boolean canRemove(boolean owned,boolean desired,boolean otherSource,boolean lightBlock) {
         return owned && !desired && !otherSource && lightBlock;
     }

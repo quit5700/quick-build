@@ -2,7 +2,7 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "#base",
-    "base": "minecraft:block/white_concrete",
+    "base": "light:block/redstone_energy_remote_switch_white_base",
     "lever": "minecraft:block/lever"
   },
   "elements": [
