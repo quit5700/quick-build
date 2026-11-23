@@ -46,6 +46,23 @@ public final class BeamRenderer {
 
         Matrix4f matrix = matrices.last().pose();
         VertexConsumer buffer = context.consumers().getBuffer(RenderType.debugQuads());
+        ClientRouteState.nodeColumns().forEach((column,numbers)->{
+            double dx=column.x()+.5-camera.x,dz=column.z()+.5-camera.z;
+            if(dx*dx+dz*dz>maxDistanceSquared)return;
+            int rgb=RouteColors.rgb(numbers.get(Math.floorMod(second,numbers.size())));
+            addBeam(buffer,matrix,column.x()+.5F,bottom,top,column.z()+.5F,rgb>>16&255,rgb>>8&255,rgb&255);
+        });
+        for(var stroke:ClientRouteState.strokes()){
+            var a=stroke.segment().from();
+            var b=stroke.segment().to();
+            double dx=b.x()-a.x(),dz=b.z()-a.z(),len=dx*dx+dz*dz;
+            double factor=len==0?0:Math.max(0,Math.min(1,((camera.x-a.x())*dx+(camera.z-a.z())*dz)/len));
+            double nearX=a.x()+factor*dx-camera.x,nearZ=a.z()+factor*dz-camera.z;
+            if(nearX*nearX+nearZ*nearZ>maxDistanceSquared)continue;
+            int rgb=RouteColors.rgb(stroke.number());
+            if(stroke.blink() && (second&1)!=0)rgb=rgb==0xFFFFFF?0xFF3333:0xFFFFFF;
+            addGuide(buffer,matrix,stroke.segment(),rgb);
+        }
         for (Column column : resolver.columns()) {
                 double dx = column.x() + 0.5D - camera.x;
                 double dz = column.z() + 0.5D - camera.z;

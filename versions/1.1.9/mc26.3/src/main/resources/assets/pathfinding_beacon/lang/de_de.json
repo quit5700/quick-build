@@ -79,5 +79,16 @@
   "qb.route.tangents": "Tangenten anzeigen",
   "qb.route.markers": "Knotenmarkierungen erzeugen",
   "qb.route.delete": "Alle Wegblöcke der Nummer %s löschen",
-  "qb.route.marker_result": "%1$s Markierungen gesetzt, %2$s Positionen blockiert"
+  "qb.route.marker_result": "%1$s Markierungen gesetzt, %2$s Positionen blockiert",
+  "qb.route.shared": "Einstellungen gelten für alle Blöcke der Route %s",
+  "qb.route.baseline_at": "Horizontale Referenz · Y=%s",
+  "qb.route.pillar_note": "Zeigt verbundene Routen mit farbigen Säulen",
+  "qb.route.arrow_note": "Pfeile zeigen auf verbundene Nachbarn",
+  "qb.route.line_note": "Verbindet Nachbarn mit farbigen Geraden",
+  "qb.route.base_missing": "Zuerst eine Kreisreferenz wählen",
+  "qb.route.base_at": "Kreisreferenz %1$s-%2$s",
+  "qb.route.guide_delete": "Route %1$s löschen: %2$s",
+  "qb.route.guide_open": "Schleichen und rechtsklicken öffnet die gemeinsamen Einstellungen. Jeder Block behält einen senkrechten Strahl.",
+  "qb.route.guide_links": "Blöcke gleicher Nummer verbinden sich in Platzierreihenfolge. Pfeile und Geraden unterstützen eine horizontale Referenz.",
+  "qb.route.guide_circle": "Kreisreferenz bestätigen, eine andere Blocknummer derselben Route eingeben und anwenden. Tangenten zeigen, um Marker zu erzeugen."
 }

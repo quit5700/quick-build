@@ -79,5 +79,16 @@
   "qb.route.tangents": "Afficher les tangentes",
   "qb.route.markers": "Créer les repères de nœuds",
   "qb.route.delete": "Supprimer tous les blocs de parcours %s",
-  "qb.route.marker_result": "%1$s repères posés, %2$s emplacements bloqués"
+  "qb.route.marker_result": "%1$s repères posés, %2$s emplacements bloqués",
+  "qb.route.shared": "Réglages communs aux blocs du trajet %s",
+  "qb.route.baseline_at": "Référence horizontale · Y=%s",
+  "qb.route.pillar_note": "Affiche les trajets reliés par des piliers",
+  "qb.route.arrow_note": "Les flèches pointent vers les voisins reliés",
+  "qb.route.line_note": "Relie les voisins par des droites de même couleur",
+  "qb.route.base_missing": "Choisir d’abord la référence du cercle",
+  "qb.route.base_at": "Référence du cercle %1$s-%2$s",
+  "qb.route.guide_delete": "Supprimer les blocs du trajet %1$s : %2$s",
+  "qb.route.guide_open": "Accroupissez-vous et faites un clic droit pour ouvrir les réglages communs. Chaque bloc garde un faisceau vertical.",
+  "qb.route.guide_links": "Les blocs de même numéro se relient dans l’ordre de pose. Les flèches et les droites proposent une référence horizontale.",
+  "qb.route.guide_circle": "Confirmez la référence du cercle, saisissez l’indice d’un autre bloc du même trajet et appliquez. Affichez les tangentes pour créer les repères."
 }

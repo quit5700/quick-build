@@ -24,7 +24,10 @@ public final class AreaSelectionClient {
     private static LightBox preview;
     private static LightBox savedPreview;
     private static BlockPos wheelOffset=BlockPos.ZERO, lockedFirst, lockedSecond;
-    private static void clearWheel(){wheelOffset=BlockPos.ZERO;lockedFirst=null;lockedSecond=null;}
+    private static BlockPos wheelBase;
+    private static Vec3 wheelLook, wheelEye;
+    private static void clearAim(){wheelOffset=BlockPos.ZERO;wheelBase=null;wheelLook=null;wheelEye=null;}
+    private static void clearWheel(){clearAim();lockedFirst=null;lockedSecond=null;}
     private static int timeout;
     private static boolean wasAttack,wasUse,confirmWaiting;
     private static final cn.quit5700.light.logic.WandAreaGesture<BlockPos> GESTURE=new cn.quit5700.light.logic.WandAreaGesture<>();
@@ -40,12 +43,21 @@ public final class AreaSelectionClient {
     public static boolean rangeShown(){return pinned;}
     public static void hideRange(){pinned=false;preview=null;}
     public static void requestRange(){pinned=true;}
+    private static BlockPos defaultTarget(Minecraft client) {
+        HitResult hit=client.hitResult;
+        if(hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK) {
+            return block.getBlockPos();
+        }
+        return cn.quit5700.buildingwand.client.ClientWandController.airPoint(client);
+    }
+
     private static BlockPos target(Minecraft client) {
         if(client.player==null)return null;
-        HitResult hit=client.player.pick(64,0.0F,false);
-        BlockPos point=hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK
-                ? block.getBlockPos() : cn.quit5700.buildingwand.client.ClientWandController.buildingSelectionTarget(client);
-        return point.offset(wheelOffset);
+        if(wheelBase!=null && (wheelLook.dot(client.player.getLookAngle())<0.9994
+                || wheelEye.distanceToSqr(client.player.getEyePosition())>0.0625)) {
+            clearAim();
+        }
+        return wheelBase==null ? defaultTarget(client) : wheelBase.offset(wheelOffset);
     }
     public static boolean scrollSelection(double amount){
         var client=Minecraft.getInstance();
@@ -56,6 +68,8 @@ public final class AreaSelectionClient {
         int steps=(int)Math.min(64,Math.max(1,Math.round(Math.abs(amount))));
         steps*=amount>0?1:-1;
         if(lockedSecond==null){
+            target(client);
+            if(wheelBase==null){wheelBase=defaultTarget(client);wheelLook=look;wheelEye=eye;}
             int axis=cn.quit5700.buildingwand.logic.SelectionWheel.axis(look.x,look.y,look.z);
             int delta=direction[axis]>=0?steps:-steps;
             wheelOffset=wheelOffset.offset(axis==0?delta:0,axis==1?delta:0,axis==2?delta:0);
@@ -120,10 +134,10 @@ public final class AreaSelectionClient {
                 if(pressed && !waiting) {
                     if(GESTURE.first()==null) {
                         GESTURE.press(point);
-                        waiting=true;wheelOffset=BlockPos.ZERO;
+                        waiting=true;clearAim();
                         sendPick(new AreaSelectionNetworking.Pick(point,false));
                     } else if(lockedSecond==null) {
-                        lockedFirst=GESTURE.first();lockedSecond=point;wheelOffset=BlockPos.ZERO;
+                        lockedFirst=GESTURE.first();lockedSecond=point;clearAim();
                     } else {
                         waiting=true;confirmWaiting=true;
                         sendPick(new AreaSelectionNetworking.Pick(lockedSecond,false,lockedFirst));

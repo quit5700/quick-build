@@ -79,5 +79,16 @@
   "qb.route.tangents": "顯示切線",
   "qb.route.markers": "生成節點標記",
   "qb.route.delete": "刪除全部 %s 號尋路方塊",
-  "qb.route.marker_result": "已放置 %1$s 個標記，%2$s 個位置無法放置"
+  "qb.route.marker_result": "已放置 %1$s 個標記，%2$s 個位置無法放置",
+  "qb.route.shared": "設定同步到所有 %s 號尋路方塊",
+  "qb.route.baseline_at": "水平基準 · Y=%s",
+  "qb.route.pillar_note": "以同色光柱顯示已連接的路線",
+  "qb.route.arrow_note": "同色箭頭指向相鄰的已連接方塊",
+  "qb.route.line_note": "用同色直線連接相鄰方塊",
+  "qb.route.base_missing": "先選擇圓形基準",
+  "qb.route.base_at": "圓形基準 %1$s-%2$s",
+  "qb.route.guide_delete": "刪除 %1$s 號尋路方塊：%2$s",
+  "qb.route.guide_open": "潛行右鍵打開設定，同號方塊共享設定；每個方塊始終保留垂直光柱。",
+  "qb.route.guide_links": "放置同號方塊會依順序連接；可切換光柱、光標或直線，光標和直線可設定水平基準。",
+  "qb.route.guide_circle": "圓形：確認目前方塊作基準，輸入另一同號方塊的序號並套用；顯示切線後可生成節點。"
 }

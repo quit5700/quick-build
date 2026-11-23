@@ -79,5 +79,16 @@
   "qb.route.tangents": "Show tangents",
   "qb.route.markers": "Generate node markers",
   "qb.route.delete": "Delete all route %s blocks",
-  "qb.route.marker_result": "Placed %1$s markers, %2$s positions blocked"
+  "qb.route.marker_result": "Placed %1$s markers, %2$s positions blocked",
+  "qb.route.shared": "Settings apply to all blocks in route %s",
+  "qb.route.baseline_at": "Horizontal reference · Y=%s",
+  "qb.route.pillar_note": "Show connected routes as matching pillars",
+  "qb.route.arrow_note": "Show arrows to adjacent connected blocks",
+  "qb.route.line_note": "Connect adjacent blocks with matching lines",
+  "qb.route.base_missing": "Choose a circle reference first",
+  "qb.route.base_at": "Circle reference %1$s-%2$s",
+  "qb.route.guide_delete": "Delete route %1$s blocks: %2$s",
+  "qb.route.guide_open": "Sneak and right-click for shared route settings. Each block keeps a vertical beam.",
+  "qb.route.guide_links": "Place same-route blocks to connect them in order. Choose pillars, arrows, or lines. Arrows and lines offer a horizontal reference.",
+  "qb.route.guide_circle": "For a circle, confirm the reference, enter another block’s sequence number, and apply. Show tangents to generate markers."
 }

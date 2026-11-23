@@ -268,7 +268,7 @@
   "help.q5.build_8": "La construcción de zona crea una caja primero. Creativo usa Generar; supervivencia espera todo el material mostrado. Cantidades máximas estimadas; solo se consume al colocar y el sobrante se devuelve. Un objeto por pareja completa de cama/puerta. El modo individual usa el inventario.",
   "help.q5.build_9": "El clic derecho cancela y conserva lo hecho. Sin soporte se aplican las reglas de rotura y caída del juego; el material sigue gastándose.",
   "help.q5.move_1": "Elige dos puntos, ajusta la cara apuntada con la rueda y fija la zona de origen con clic izquierdo.",
-  "help.q5.move_2": "El clic derecho abre las opciones de vista previa y guardado. Fija el destino con clic izquierdo, ajústalo con la rueda y confirma el traslado con clic izquierdo.",
+  "help.q5.move_2": "Apunta el marco azul, muestra la proyección con clic izquierdo y ajusta con la rueda. Clic izquierdo para mover o derecho para apuntar de nuevo.",
   "help.q5.move_3": "Flechas mueven horizontalmente; Ctrl+Arriba/Abajo cambia altura; Alt+Izquierda/Derecha gira 90 grados.",
   "help.q5.move_4": "Sin límite de cantidad. Se mantienen los controles y el traslado originales.",
   "help.q5.move_5": "Se mantienen el guardado original de estados y contenedores y la restauración en caso de fallo.",
@@ -425,7 +425,7 @@
   "aux.q5.first_next": "Primer punto seleccionado: apunta al segundo y haz clic izquierdo para completar la región.",
   "aux.q5.selection_next": "Región seleccionada: clic derecho para configurar fila, material, rotación/movimiento o generación. Clic izquierdo inicia una nueva región.",
   "aux.q5.build_next": "Zona elegida: clic izquierdo crea la caja; clic derecho cancela.",
-  "aux.q5.move_next": "Zona seleccionada. Haz clic derecho para abrir el menú de acciones.",
+  "aux.q5.move_next": "Zona de origen seleccionada. Clic izquierdo para fijar el marco azul o derecho para guardar la proyección.",
   "aux.q5.delete_next": "Región de borrado seleccionada: otro clic izquierdo para borrar; clic derecho para cancelar.",
   "aux.q5.connect_next": "Rotación/movimiento: clic izquierdo conecta. El bloque central del grupo queda fijo. Muévete alrededor, encima o debajo para orientarlo hacia ti en pasos de 90°. Clic derecho mueve; clic izquierdo confirma; Esc cancela. La cara pulsada al conectar permanece orientada hacia ti. Todas las regiones seleccionadas giran juntas y conservan sus dimensiones y posiciones relativas.",
   "aux.q5.attached": "Conectado, modo rotación: bloque central fijo. Muévete alrededor, encima o debajo para orientarlo hacia ti en pasos de 90°. Clic derecho mueve; clic izquierdo confirma; Esc cancela. La cara pulsada al conectar permanece orientada hacia ti. Todas las regiones seleccionadas giran juntas y conservan sus dimensiones y posiciones relativas.",
@@ -446,5 +446,6 @@
   "item.building_wand.generation_box": "Cofre de construcción",
   "aux.q5.move_menu": "Acciones de movimiento",
   "aux.q5.move_preview": "Vista previa",
-  "aux.q5.save_box": "Guardar plano"
+  "aux.q5.save_box": "Guardar plano",
+  "aux.q5.save_projection": "Guardar archivo de proyección"
 }

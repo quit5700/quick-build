@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 
 
 public final class BuildNetworking {
- public static final int LEFT=0,RIGHT=1,SELECT=2,QUERY=3,CLEAR=4;
+ public static final int LEFT=0,RIGHT=1,SELECT=2,QUERY=3,CLEAR=4,RESET=5;
  public static void register(){LegacyWandPackets.serverReceiver(Request.ID,Request::read,(p,c)->c.server().execute(()->BuildWandServer.handle(c.player(),p)));LegacyWandPackets.serverReceiver(CancelAll.ID,CancelAll::read,(p,c)->c.server().execute(()->LegacyWandPackets.send(c.player(),new Cancelled(BuildWandServer.cancelAll(c.player())+cn.quit5700.buildingwand.aux.AuxServer.cancelAll(c.player())))));BuildWandServer.register();}
  public record Request(int action,BlockPos pos,long revision,long sequence,String wand,int slot,BlockPos adjustedFirst,BlockPos adjustedSecond) implements LegacyWandPayload{
   public Request(int action,BlockPos pos,long revision,long sequence,String wand,int slot){this(action,pos,revision,sequence,wand,slot,null,null);}

@@ -23,7 +23,9 @@ public final class BuildWandServer {
   if(r.sequence()<=sequences.getOrDefault(p.getUUID(),0L))return;sequences.put(p.getUUID(),r.sequence());
   var tool=p.getMainHandItem();if(!tool.is(ModItems.BUILDING_WAND)||r.slot()!=p.getInventory().getSelectedSlot())return;if(!r.wand().isEmpty()&&!r.wand().equals(BuildWandData.id(tool)))return;String wand=BuildWandData.ensure(tool);ServerLevel w=(ServerLevel)p.level();String key=p.getUUID()+"/"+wand;
   Session s=sessions.get(key);if(s==null||s.world!=w){s=new Session(p.getUUID(),w,wand);sessions.put(key,s);}var sel=s.selection;var tasks=BuildTaskState.get(w);
-  if(r.action()==BuildNetworking.RIGHT){
+  if(r.action()==BuildNetworking.RESET){
+   sel.cancel();
+  }else if(r.action()==BuildNetworking.RIGHT){
    if(tasks.cancel(p.getUUID(),wand)){message(p,"message.q5.build_cancelled");sel.cancel();}
    else if(sel.stage()>0){sel.cancel();message(p,"message.q5.selection_cancelled");}
    else{BuildWandData.mode(tool,(BuildWandData.mode(tool)+1)%4);p.sendOverlayMessage(Component.translatable("message.q5.mode",Component.translatable(BuildWandData.modeKey(BuildWandData.mode(tool)))));if(BuildWandData.mode(tool)==3){BuildWandData.replacementTarget(tool,Blocks.AIR);p.sendSystemMessage(Component.translatable("message.q5.replace_hint"));warnMultiple(p);}}

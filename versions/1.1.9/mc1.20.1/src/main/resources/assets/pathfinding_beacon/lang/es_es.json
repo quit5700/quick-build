@@ -79,5 +79,16 @@
   "qb.route.tangents": "Mostrar tangentes",
   "qb.route.markers": "Generar marcadores de nodo",
   "qb.route.delete": "Eliminar todos los bloques de ruta %s",
-  "qb.route.marker_result": "%1$s marcadores colocados, %2$s posiciones bloqueadas"
+  "qb.route.marker_result": "%1$s marcadores colocados, %2$s posiciones bloqueadas",
+  "qb.route.shared": "Ajustes compartidos por los bloques de la ruta %s",
+  "qb.route.baseline_at": "Referencia horizontal · Y=%s",
+  "qb.route.pillar_note": "Muestra las rutas conectadas con pilares",
+  "qb.route.arrow_note": "Las flechas apuntan a los vecinos conectados",
+  "qb.route.line_note": "Une los vecinos con rectas del mismo color",
+  "qb.route.base_missing": "Elige primero la referencia del círculo",
+  "qb.route.base_at": "Referencia del círculo %1$s-%2$s",
+  "qb.route.guide_delete": "Borrar los bloques de la ruta %1$s: %2$s",
+  "qb.route.guide_open": "Agáchate y haz clic derecho para abrir los ajustes compartidos. Cada bloque conserva un haz vertical.",
+  "qb.route.guide_links": "Los bloques del mismo número se unen por orden de colocación. Las flechas y rectas admiten una referencia horizontal.",
+  "qb.route.guide_circle": "Confirma la referencia del círculo, introduce el índice de otro bloque de la misma ruta y aplica. Muestra las tangentes para generar marcadores."
 }

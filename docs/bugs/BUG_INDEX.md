@@ -1,5 +1,7 @@
 # 当前项目问题索引
 
+- [1.1.10-test2 寻路客户端和编号说明](BUG-20261123-ROUTE-GUIDE-TEST2.md)
+
 - [1.1.10-test1：选区确认及照明跨区块扫描](BUG-20261122-SELECTION-LIGHT.md)
 
 - [测试16源码归档版本占位符](BUG-20261027-SOURCE-JAR-VERSION-TEST16.md)：九版源码包补齐UTF-8元数据展开；十版内部版本与最终源码审计通过。

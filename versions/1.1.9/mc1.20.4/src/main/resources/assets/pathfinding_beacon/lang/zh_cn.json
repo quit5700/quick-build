@@ -79,5 +79,16 @@
   "qb.route.tangents": "显示切线",
   "qb.route.markers": "生成节点标记",
   "qb.route.delete": "删除全部 %s 号寻路方块",
-  "qb.route.marker_result": "已放置 %1$s 个标记，%2$s 个位置无法放置"
+  "qb.route.marker_result": "已放置 %1$s 个标记，%2$s 个位置无法放置",
+  "qb.route.shared": "设置同步到所有 %s 号寻路方块",
+  "qb.route.baseline_at": "水平基准 · Y=%s",
+  "qb.route.pillar_note": "以同色光柱显示已连接的路线",
+  "qb.route.arrow_note": "同色箭头指向相邻的已连接方块",
+  "qb.route.line_note": "用同色直线连接相邻方块",
+  "qb.route.base_missing": "先选择圆形基准",
+  "qb.route.base_at": "圆形基准 %1$s-%2$s",
+  "qb.route.guide_delete": "删除 %1$s 号寻路方块：%2$s",
+  "qb.route.guide_open": "潜行右键打开设置，同号方块共享设置；每个方块始终保留竖直光柱。",
+  "qb.route.guide_links": "放置两个同号方块会按放置顺序连接；在设置页可切换光柱、光标或直线，光标和直线可设置水平基准。",
+  "qb.route.guide_circle": "圆形：确认当前方块作基准，输入另一同号方块的序号并应用；可显示切线后生成节点。"
 }

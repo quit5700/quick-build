@@ -79,5 +79,16 @@
   "qb.route.tangents": "接線を表示",
   "qb.route.markers": "ノードマーカーを生成",
   "qb.route.delete": "%s 番の経路ブロックをすべて削除",
-  "qb.route.marker_result": "%1$s 個のマーカーを設置し、%2$s 個の位置には設置できませんでした"
+  "qb.route.marker_result": "%1$s 個のマーカーを設置し、%2$s 個の位置には設置できませんでした",
+  "qb.route.shared": "設定は %s 番の全ブロックに適用",
+  "qb.route.baseline_at": "水平基準 · Y=%s",
+  "qb.route.pillar_note": "接続した経路を同色の光柱で表示",
+  "qb.route.arrow_note": "同色の矢印で接続先を表示",
+  "qb.route.line_note": "同色の直線で隣接点を接続",
+  "qb.route.base_missing": "円の基準点を選択",
+  "qb.route.base_at": "円の基準 %1$s-%2$s",
+  "qb.route.guide_delete": "%1$s 番の経路ブロックを削除：%2$s",
+  "qb.route.guide_open": "スニーク＋右クリックで共通設定。各ブロックに垂直の光柱が残ります。",
+  "qb.route.guide_links": "同番号を置いた順に接続。光柱、矢印、直線を切替。矢印と直線には水平基準があります。",
+  "qb.route.guide_circle": "円は基準を確認し、同番号の別ブロックの連番を入力して適用。接線を表示してマーカーを生成できます。"
 }

@@ -171,7 +171,7 @@ public final class WandSettingsScreen extends Screen {
         for(List<String> original:page.descriptionPages()){
             List<DescriptionLine> current=new ArrayList<>();int height=0;
             for(String key:original){
-                for(var line:font.split(Component.translatable(key),Math.max(1,contentWidth-24))){
+                for(var line:font.split(guideText(page, key),Math.max(1,contentWidth-24))){
                     if(height+13>budget&&!current.isEmpty()){result.add(List.copyOf(current));current.clear();height=0;}
                     current.add(new DescriptionLine(line,13));height+=13;
                 }
@@ -337,10 +337,12 @@ public final class WandSettingsScreen extends Screen {
 
         for (Item item : cn.quit5700.pathfindingbeacon.registry.ModItems.ROUTE_BLOCK_ITEMS) {
             add(result, item, LimitProfile.NONE, false,
+                    "qb.route.guide_delete",
                     "text.quick_build.182",
-                    "text.quick_build.131",
-                    "text.quick_build.119",
-                    "text.quick_build.011");
+                    "qb.route.guide_open",
+                    "qb.route.guide_links",
+                    "qb.route.guide_circle",
+                    "text.quick_build.119");
         }
         add(result, cn.quit5700.pathfindingbeacon.registry.ModItems.SEQUENCE_REORDERER, LimitProfile.NONE, false,
                 "text.quick_build.157", "text.quick_build.129");
@@ -402,5 +404,13 @@ public final class WandSettingsScreen extends Screen {
 
     private enum LimitProfile { NONE, BUILDING, MOVE }
     private enum LimitType { PLANE, CUBE, MOVE }
+    private static Component guideText(ItemPage page, String key) {
+        if ("qb.route.guide_delete".equals(key) && page.item() instanceof net.minecraft.world.item.BlockItem item
+                && item.getBlock() instanceof cn.quit5700.pathfindingbeacon.block.PathfindingBlock route) {
+            return Component.translatable(key, route.number(), "/pfcancel " + route.number());
+        }
+        return Component.translatable(key);
+    }
+
     private record ItemPage(Item item, String title, List<List<String>> descriptionPages, LimitProfile limits) {}
 }

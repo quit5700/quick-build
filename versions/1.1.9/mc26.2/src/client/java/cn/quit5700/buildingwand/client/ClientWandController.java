@@ -47,6 +47,7 @@ public final class ClientWandController {
 
     private static cn.quit5700.buildingwand.logic.DeleteBox moveOutline;
     public static cn.quit5700.buildingwand.logic.DeleteBox moveOutline(){return moveOutline;}
+    public static boolean moveOutlineBlue(){return moveStage==Stage.MOVE_PREVIEW;}
     private static BlockPos moveWheelOffset = BlockPos.ZERO;
     private static Stage moveStage = Stage.IDLE;
     private static BlockPos moveFirst;
@@ -54,10 +55,12 @@ public final class ClientWandController {
     private static List<BlockPos> moveSource = List.of();
     private static List<BlockPos> moveVisibleSource = List.of();
     private static PendingMove pendingMove;
-    private static BlockPos queuedMovePreviewTarget;
     private static boolean hasMoveMemory;
     private static boolean wasHoldingMoveWand;
     private static boolean moveMemoryQueryPending;
+
+    private static final cn.quit5700.buildingwand.logic.WandRightClick RIGHT_CLICK =
+            new cn.quit5700.buildingwand.logic.WandRightClick();
 
     private ClientWandController() {
     }
@@ -85,11 +88,7 @@ public final class ClientWandController {
         if(client.player!=null)client.player.sendSystemMessage(Component.translatable("aux.q5.move_next"));
         rebuildMoveSource();
         hasMoveMemory = true;
-        startMovePreview(moveFirst);
-        if (queuedMovePreviewTarget != null) {
-            startMovePreview(queuedMovePreviewTarget);
-            queuedMovePreviewTarget = null;
-        }
+        startMovePositioning(moveFirst);
     }
 
     public static void onMoveExecutionResult(boolean completed) {
@@ -100,7 +99,7 @@ public final class ClientWandController {
             resetMoveClientState();
             return;
         }
-        moveStage = Stage.MOVE_PREVIEW;
+        moveStage = Stage.DESTINATION_LOCKED;
         refreshMovePreview();
     }
 
@@ -119,8 +118,7 @@ public final class ClientWandController {
         rebuildMoveSource();
         hasMoveMemory = true;
         pendingMove = null;
-        queuedMovePreviewTarget = null;
-        moveStage = Stage.RECORDED;
+        startMovePositioning(moveFirst);
         WandPreviewState.clear();
         if (client.player != null && client.player.getMainHandItem().is(ModItems.MOVE_WAND)) {
             client.player.sendOverlayMessage(Component.translatable("text.quick_build.029"));
@@ -143,14 +141,21 @@ public final class ClientWandController {
             wasAttacking = false;
             wasUsing = false;
             wasHoldingMoveWand = false;
+            RIGHT_CLICK.update(null, false, System.nanoTime());
             return;
         }
 
         ItemStack stack = client.player.getMainHandItem();
+        boolean wandWithLocalInput = stack.is(ModItems.BUILDING_WAND) || stack.is(ModItems.MOVE_WAND) || stack.is(ModItems.DELETE_WAND);
+        boolean interact = wandWithLocalInput && client.mouseHandler.isMouseGrabbed();
+        var rightAction = RIGHT_CLICK.update(interact ? stack : null,
+                client.options.keyUse.isDown() && !wasUsing, System.nanoTime());
+        boolean singleRight = rightAction == cn.quit5700.buildingwand.logic.WandRightClick.Action.SINGLE;
+        boolean resetRight = rightAction == cn.quit5700.buildingwand.logic.WandRightClick.Action.RESET;
         if(stack.is(ModItems.BUILDING_WAND)){
             HitResult buildHit=client.player.pick(MAX_DISTANCE,0.0F,false);
             BlockPos hitPos=buildHit instanceof BlockHitResult bh&&buildHit.getType()==HitResult.Type.BLOCK?bh.getBlockPos():null;
-            BuildWandClient.tick(client,buildingTarget(client,buildHit),hitPos,client.options.keyAttack.isDown()&&!wasAttacking,client.options.keyUse.isDown()&&!wasUsing,client.options.keyShift.isDown());
+            BuildWandClient.tick(client,buildingTarget(client,buildHit),hitPos,client.options.keyAttack.isDown()&&!wasAttacking,singleRight,client.options.keyShift.isDown(),resetRight);
             DeleteWandClient.inactive(client);wasAttacking=client.options.keyAttack.isDown();wasUsing=client.options.keyUse.isDown();return;
         }
         BuildWandClient.inactive();
@@ -158,7 +163,7 @@ public final class ClientWandController {
             HitResult hit = client.player.pick(MAX_DISTANCE, 0.0F, false);
             BlockPos target = hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK
                     ? block.getBlockPos() : BlockPos.containing(client.player.getEyePosition().add(client.player.getLookAngle().scale(AIR_PREVIEW_DISTANCE)));
-            DeleteWandClient.tick(client, target, client.options.keyAttack.isDown() && !wasAttacking, client.options.keyUse.isDown() && !wasUsing);
+            DeleteWandClient.tick(client, target, client.options.keyAttack.isDown() && !wasAttacking, singleRight || resetRight);
             wasAttacking = client.options.keyAttack.isDown();
             wasUsing = client.options.keyUse.isDown();
             return;
@@ -187,7 +192,12 @@ public final class ClientWandController {
             tickBuildingWand(client, attackPressed, attackReleased, attacking, usePressed,
                     shift, ctrl, alt, hit, buildingTarget);
         } else if (moveWand) {
-            tickMoveWand(client, attackPressed, usePressed, shift, ctrl, selectionTarget);
+            if (resetRight) {
+                ClientPlayNetworking.send(new WandNetworking.CancelMoveSelectionPayload());
+                resetMoveClientState();
+            } else {
+                tickMoveWand(client, attackPressed, singleRight, shift, ctrl, selectionTarget);
+            }
         } else if (stack.is(ModItems.AUX_WAND)) {
             var point=cn.quit5700.buildingwand.aux.AuxClient.selectionPoint(client);
             if(point==null)WandPreviewState.clear();else WandPreviewState.set(List.of(point),WandPreviewState.PreviewColor.WHITE);
@@ -342,6 +352,14 @@ public final class ClientWandController {
         return client.player.getMainHandItem().is(ModItems.DELETE_WAND)&&DeleteWandClient.scroll(client,amount);
     }
 
+    public static boolean consumeDeleteScroll(double amount) {
+        Minecraft client = Minecraft.getInstance();
+        if (amount == 0 || client.gui.screen() != null || client.player == null
+                || !client.player.getMainHandItem().is(ModItems.DELETE_WAND)) return false;
+        DeleteWandClient.scroll(client, amount);
+        return true;
+    }
+
     public static boolean scrollMove(double amount) {
         Minecraft client = Minecraft.getInstance();
         if (amount == 0 || client.gui.screen() != null || client.player == null
@@ -394,7 +412,7 @@ public final class ClientWandController {
             }
             return true;
         }
-        return false;
+        return true;
     }
 
     private static BlockPos offsetAxis(BlockPos base,int axis,int delta) {
@@ -426,14 +444,13 @@ public final class ClientWandController {
         }
         if (!hasMoveMemory && (moveStage == Stage.IDLE || moveStage == Stage.FIRST_POINT)) target = target.offset(moveWheelOffset);
         if (usePressed) {
-            if (hasMoveMemory && moveFirst != null && moveSecond != null
-                    && moveStage != Stage.EXECUTE_PENDING) {
-                var destination = target.immutable();
-                client.setScreenAndShow(new cn.quit5700.buildingwand.aux.AuxScreens.MoveMenu(() -> startMovePreview(destination)));
-                return;
-            }
-            if (moveStage == Stage.CAPTURE_PENDING) {
-                queuedMovePreviewTarget = target.immutable();
+            if (moveStage == Stage.IDLE) {
+                moveWheelOffset = BlockPos.ZERO;
+                target = buildingSelectionTarget(client);
+            } else if (moveStage == Stage.DESTINATION_LOCKED) {
+                startMovePositioning(target);
+            } else if (moveStage == Stage.MOVE_PREVIEW) {
+                client.setScreenAndShow(new cn.quit5700.buildingwand.aux.AuxScreens.MoveMenu());
                 return;
             }
         }
@@ -441,7 +458,12 @@ public final class ClientWandController {
         moveOutline=null;
         if (moveStage == Stage.SELECTION_ADJUSTING || moveStage == Stage.CAPTURE_PENDING) {
             refreshMoveSelectionPreview();
-        } else if (moveStage == Stage.MOVE_PREVIEW || moveStage == Stage.DESTINATION_LOCKED || moveStage == Stage.EXECUTE_PENDING) {
+        } else if (moveStage == Stage.MOVE_PREVIEW && moveFirst != null && moveSecond != null) {
+            pendingMove = new PendingMove(target.immutable(), 0);
+            BlockPos extent = moveSecond.subtract(moveFirst);
+            moveOutline = new SelectionWheelClient.Corners(target,target.offset(extent)).box();
+            WandPreviewState.clear();
+        } else if (moveStage == Stage.DESTINATION_LOCKED || moveStage == Stage.EXECUTE_PENDING) {
             refreshMovePreview();
         }
 
@@ -471,7 +493,11 @@ public final class ClientWandController {
                 moveStage = Stage.SELECTION_ADJUSTING;
                 refreshMoveSelectionPreview();
             }
-            case LOCK_DESTINATION -> moveStage = Stage.DESTINATION_LOCKED;
+            case LOCK_DESTINATION -> {
+                moveStage = Stage.DESTINATION_LOCKED;
+                moveOutline = null;
+                refreshMovePreview();
+            }
             case CAPTURE_SELECTION -> {
                 moveStage = Stage.CAPTURE_PENDING;
                 ClientPlayNetworking.send(new WandNetworking.CaptureMoveSelectionPayload(moveFirst, moveSecond));
@@ -538,7 +564,7 @@ public final class ClientWandController {
             refreshMoveSelectionPreview();
             return;
         }
-        if ((moveStage != Stage.MOVE_PREVIEW && moveStage != Stage.DESTINATION_LOCKED) || pendingMove == null) {
+        if (moveStage != Stage.DESTINATION_LOCKED || pendingMove == null) {
             return;
         }
 
@@ -617,10 +643,10 @@ public final class ClientWandController {
         WandPreviewState.set(visible, movePreviewColor(moveSource, allMoved));
     }
 
-    private static void startMovePreview(BlockPos target) {
+    private static void startMovePositioning(BlockPos target) {
         pendingMove = new PendingMove(target.immutable(), 0);
         moveStage = Stage.MOVE_PREVIEW;
-        refreshMovePreview();
+        WandPreviewState.clear();
     }
 
     private static void rebuildMoveSource() {
@@ -758,7 +784,7 @@ public final class ClientWandController {
         return selectionTarget(client, hit);
     }
 
-    private static BlockPos airPoint(Minecraft client) {
+    public static BlockPos airPoint(Minecraft client) {
         Vec3 eye = client.player.getEyePosition(0.0F);
         Vec3 view = client.player.getViewVector(0.0F);
         return BlockPos.containing(eye.add(view.scale(AIR_PREVIEW_DISTANCE)));
@@ -822,7 +848,6 @@ public final class ClientWandController {
         moveSource = List.of();
         moveVisibleSource = List.of();
         pendingMove = null;
-        queuedMovePreviewTarget = null;
         hasMoveMemory = false;
         moveMemoryQueryPending = false;
         WandPreviewState.clear();

@@ -4,6 +4,7 @@ import cn.quit5700.buildingwand.aux.AuxScreens;
 import cn.quit5700.pathfindingbeacon.route.RouteGuideGeometry;
 import cn.quit5700.pathfindingbeacon.route.RouteGuideSettings;
 import cn.quit5700.pathfindingbeacon.route.RouteNode;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,8 @@ public final class RouteGuideScreen extends AuxScreens.Base {
     private final BlockPos position;
     private boolean confirmCircle;
     private EditBox endpoint;
+    private int modeRow;
+    private int optionsRow;
 
     public RouteGuideScreen(RouteNode node) {
         super(Component.translatable("qb.route.title",node.number(),node.sequence()));
@@ -26,7 +29,16 @@ public final class RouteGuideScreen extends AuxScreens.Base {
     @Override protected void init(){
         super.init();
         var guide=ClientRouteState.guide(node.number());
-        int left=x+12, row=y+32, width=w-24;
+        int preferredHeight = confirmCircle ? 168 : switch (guide.mode()) {
+            case RouteGuideSettings.ARROWS, RouteGuideSettings.STRAIGHT -> 192;
+            case RouteGuideSettings.CIRCLE -> 231;
+            default -> 152;
+        };
+        h = Math.min(h, preferredHeight);
+        y = (height-h)/2;
+        int left=x+12, row=y+39, width=w-24;
+        modeRow=row;
+        optionsRow=row+48;
         if(confirmCircle){
             button(label("circle_confirm"),left,row,width,()->{}).active=false;
             button(label("yes"),left,row+28,width/2-2,()->{confirmCircle=false;edit(0,3);refresh();});
@@ -39,14 +51,15 @@ public final class RouteGuideScreen extends AuxScreens.Base {
                         left+(i%2)*(width/2),row+(i/2)*24,width/2-4,
                         ()->{if(mode==3){confirmCircle=true;refresh();}else edit(0,mode);});
             }
-            row+=55;
+            row=optionsRow+15;
             if(guide.mode()==1 || guide.mode()==2){
-                toggle(label("baseline"),left,row,width,guide.baseline()!=null,()->edit(1,0));
+                toggle(label(guide.baseline()==null?"baseline":"baseline_at",guide.baseline()),left,row+2,width,guide.baseline()!=null,()->edit(1,0));
                 if(guide.mode()==2){
                     toggle(label("horizontal"),left,row+24,width/2-4,guide.horizontal(),()->edit(2,0)).active=guide.baseline()!=null;
                     toggle(label("vertical"),left+width/2,row+24,width/2-4,guide.vertical(),()->edit(3,0));
                 }
             }else if(guide.mode()==3){
+                row += 13;
                 String text=endpoint==null?(guide.circleEnd()==0?"":Long.toString(guide.circleEnd())):endpoint.getValue();
                 endpoint=addRenderableWidget(new EditBox(font,left,row,width-74,20,label("endpoint")));
                 endpoint.setMaxLength(19);
@@ -69,12 +82,45 @@ public final class RouteGuideScreen extends AuxScreens.Base {
                 boolean ready=a!=null && b!=null && !a.equals(b);
                 if(ready){
                     double radius=RouteGuideGeometry.diameter(a.position(),b.position()).radius();
-                    button(label("radius",String.format(java.util.Locale.ROOT,"%.2f",radius)),left,row+25,width,()->{}).active=false;
+                    button(label("radius",String.format(java.util.Locale.ROOT,"%.2f",radius)),left,row+23,width,()->{}).active=false;
                 }
-                toggle(label("tangents"),left,row+50,width/2-4,guide.tangents(),()->edit(5,0));
-                button(label("markers"),left+width/2,row+50,width/2-4,()->edit(6,0)).active=ready;
+                toggle(label("tangents"),left,row+46,width/2-4,guide.tangents(),()->edit(5,0));
+                button(label("markers"),left+width/2,row+46,width/2-4,()->edit(6,0)).active=ready && guide.tangents();
             }
         }
-        button(label("delete",node.number()),left,y+h-27,width,()->ClientRouteState.deleteNumber(node.number()));
+        int deleteWidth=Math.min(width,Math.max(146,font.width(label("delete",node.number()))+16));
+        button(label("delete",node.number()),left+width-deleteWidth,y+h-26,deleteWidth,
+                ()->ClientRouteState.deleteNumber(node.number()));
+    }
+    @Override
+    protected void drawContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+        var guide = ClientRouteState.guide(node.number());
+        centered(graphics, label("shared", node.number()), x+w/2, y+22, 0xFF333333);
+        int innerWidth = w-24;
+        if (!confirmCircle) {
+            int modeX = x+12+(guide.mode()%2)*(innerWidth/2);
+            int modeY = modeRow+(guide.mode()/2)*24;
+            border(graphics, modeX-1, modeY-1, innerWidth/2-2, 22, 0xFF315B86);
+            Component description = switch (guide.mode()) {
+                case RouteGuideSettings.ARROWS -> label("arrow_note");
+                case RouteGuideSettings.STRAIGHT -> label("line_note");
+                case RouteGuideSettings.CIRCLE -> {
+                    var base = ClientRouteState.sequence(node.number(), guide.circleBase());
+                    yield base == null ? label("base_missing") : label("base_at", node.number(), base.sequence());
+                }
+                default -> label("pillar_note");
+            };
+            fit(graphics, description, x+12, optionsRow+2);
+            if (guide.mode()==RouteGuideSettings.CIRCLE) {
+                fit(graphics, label("endpoint"), x+12, optionsRow+15);
+            }
+        }
+        graphics.fill(x+12,y+h-32,x+w-12,y+h-31,0xFF8E8E8E);
+        border(graphics, x+11, y+h-27, 2, 22, 0xFF8E4444);
+    }
+
+    private void fit(GuiGraphicsExtractor graphics, Component value, int left, int top) {
+        int available = Math.max(1, (int)((w-24)/labelScale()));
+        text(graphics, Component.literal(font.plainSubstrByWidth(value.getString(), available)), left, top, 0xFF222222);
     }
 }

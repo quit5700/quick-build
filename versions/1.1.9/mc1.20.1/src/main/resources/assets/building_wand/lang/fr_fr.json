@@ -268,7 +268,7 @@
   "help.q5.build_8": "Un bloc simple coûte un objet par case ; un lit ou une porte coûte un objet par paire complète. Manque de matériaux : pause, ajout : reprise.",
   "help.q5.build_9": "Le clic droit annule en conservant le travail. Sans support, les règles du jeu gèrent destruction et objets lâchés ; le matériau reste consommé.",
   "help.q5.move_1": "Choisissez deux points, ajustez la face visée à la molette, puis verrouillez la zone source au clic gauche.",
-  "help.q5.move_2": "Le clic droit ouvre les options de déplacement et de sauvegarde. Verrouillez la destination au clic gauche, ajustez-la à la molette, puis déplacez au clic gauche.",
+  "help.q5.move_2": "Alignez le cadre bleu et affichez la projection au clic gauche. Ajustez à la molette, puis clic gauche pour déplacer ou clic droit pour viser de nouveau.",
   "help.q5.move_3": "Flèches : déplacement horizontal ; Ctrl+Haut/Bas : hauteur ; Alt+Gauche/Droite : rotation de 90 degrés.",
   "help.q5.move_4": "Aucune limite de quantité. Les commandes et le déplacement d’origine sont conservés.",
   "help.q5.move_5": "La sauvegarde d’origine des états et contenus ainsi que la restauration en cas d’échec sont conservées.",
@@ -425,7 +425,7 @@
   "aux.q5.first_next": "Premier point sélectionné : visez le second et faites un clic gauche pour terminer la zone.",
   "aux.q5.selection_next": "Zone sélectionnée : clic droit pour les réglages de ligne, matériau, rotation/déplacement ou génération. Un clic gauche commence une nouvelle zone.",
   "aux.q5.build_next": "Zone de construction sélectionnée : clic gauche pour construire ; clic droit pour annuler.",
-  "aux.q5.move_next": "Zone sélectionnée. Un clic droit ouvre le menu des actions.",
+  "aux.q5.move_next": "Zone source sélectionnée. Clic gauche pour fixer le cadre bleu ou clic droit pour enregistrer la projection.",
   "aux.q5.delete_next": "Zone à supprimer sélectionnée : nouveau clic gauche pour supprimer ; clic droit pour annuler.",
   "aux.q5.connect_next": "Rotation/déplacement : clic gauche pour relier. Le bloc central du groupe reste fixe. Déplacez-vous autour, au-dessus ou en dessous pour orienter la zone vers vous par pas de 90°. Clic droit pour déplacer ; clic gauche pour confirmer ; Échap pour annuler. La face cliquée lors de la connexion reste tournée vers vous. Toutes les zones sélectionnées pivotent ensemble, en conservant leurs dimensions et positions relatives.",
   "aux.q5.attached": "Relié, mode rotation : bloc central fixe. Déplacez-vous autour, au-dessus ou en dessous pour orienter la zone vers vous par pas de 90°. Clic droit pour déplacer ; clic gauche pour confirmer ; Échap pour annuler. La face cliquée lors de la connexion reste tournée vers vous. Toutes les zones sélectionnées pivotent ensemble, en conservant leurs dimensions et positions relatives.",
@@ -447,5 +447,6 @@
   "aux.q5.move_menu": "Actions de déplacement",
   "aux.q5.move_preview": "Aperçu du déplacement",
   "aux.q5.save_box": "Enregistrer le plan",
-  "aux.q5.transform_selection": "Sélectionnez une forme dont la zone est définie. Sans ligne cochée, la forme courante définie est utilisée pour la rotation ou le déplacement."
+  "aux.q5.transform_selection": "Sélectionnez une forme dont la zone est définie. Sans ligne cochée, la forme courante définie est utilisée pour la rotation ou le déplacement.",
+  "aux.q5.save_projection": "Enregistrer la projection"
 }

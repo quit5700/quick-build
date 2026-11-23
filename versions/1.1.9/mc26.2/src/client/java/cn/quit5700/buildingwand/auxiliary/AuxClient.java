@@ -12,6 +12,7 @@ import java.util.*;
 public final class AuxClient {
  public static CompoundTag state=new CompoundTag();public static final Set<String> selected=new LinkedHashSet<>();public static String active="";public static AuxScreens.Base ui;
  public static BlockPos first,second;public static List<AuxRow> preview=List.of();public static CompoundTag imported;
+ private static final cn.quit5700.buildingwand.logic.WandRightClick RIGHT_CLICK=new cn.quit5700.buildingwand.logic.WandRightClick();
  private static boolean wasAttack,wasUse,held,escape;private static String currentDimension="";private static boolean transform,attached,translate;
  private static List<AuxRow> original=List.of();private static BlockPos connectionNormal,pivot,delta=BlockPos.ZERO;private static Vec3 start;private static int axis=1,turns,baseTurns,distance=8;private static BlockPos moveBase=BlockPos.ZERO;private static float yaw,pitch;private static ListTag rotations=new ListTag();private static double startAngle;
  private static List<AuxRow> parsed=List.of(),importBase=List.of();
@@ -42,11 +43,14 @@ public final class AuxClient {
  public static BlockPos target(Minecraft mc){return cn.quit5700.buildingwand.client.ClientWandController.buildingSelectionTarget(mc);}
  private static void tick(Minecraft mc){
   boolean holding=mc.player!=null&&mc.level!=null&&mc.player.getMainHandItem().is(ModItems.AUX_WAND);
-  if(!holding){if(held){cancel();}held=false;wasAttack=mc.options.keyAttack.isDown();wasUse=mc.options.keyUse.isDown();return;}
+  if(!holding){RIGHT_CLICK.update(null,false,System.nanoTime());if(held){cancel();}held=false;wasAttack=mc.options.keyAttack.isDown();wasUse=mc.options.keyUse.isDown();return;}
   String dimension=mc.level.dimension().identifier().toString();if(!currentDimension.equals(dimension)){currentDimension=dimension;held=false;active="";selected.clear();first=null;second=null;cancel();}
   if(!held){send("query",new CompoundTag());held=true;}
-  boolean attack=mc.options.keyAttack.isDown(),use=mc.options.keyUse.isDown();boolean left=attack&&!wasAttack,right=use&&!wasUse;wasAttack=attack;wasUse=use;
+  boolean attack=mc.options.keyAttack.isDown(),use=mc.options.keyUse.isDown();boolean left=attack&&!wasAttack,pressed=use&&!wasUse;wasAttack=attack;wasUse=use;
+  var action=RIGHT_CLICK.update(ui==null&&mc.mouseHandler.isMouseGrabbed()?mc.player.getMainHandItem():null,pressed,System.nanoTime());
   if(ui!=null)return;
+  if(action==cn.quit5700.buildingwand.logic.WandRightClick.Action.RESET){cancel();selected.clear();active="";return;}
+  boolean right=action==cn.quit5700.buildingwand.logic.WandRightClick.Action.SINGLE;
   boolean esc=InputConstants.isKeyDown(mc.getWindow(),InputConstants.KEY_ESCAPE);if(esc&&!escape)cancel();escape=esc;
   if(mc.gui.screen()!=null)return;
   if(imported!=null){var at=target(mc);var imports=new ArrayList<AuxRow>();for(var source:importBase){var copy=source.copy();copy.translate(at.getX(),at.getY(),at.getZ());imports.add(copy);}preview=imports;if(left){var n=new CompoundTag();n.put("Blueprint",imported);put(n,at);send("import",n);imported=null;preview=List.of();}else if(right){imported=null;preview=List.of();}return;}

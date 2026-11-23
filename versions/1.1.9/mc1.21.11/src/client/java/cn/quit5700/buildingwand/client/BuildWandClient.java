@@ -49,7 +49,7 @@ public final class BuildWandClient {
  private static void world(Minecraft c){String next=c.level.dimension().identifier().toString();if(!dimension.equals(next)){clear();dimension=next;}}
  public static void inactive(){BuildWarningHud.clear();if(active)WHEEL.clear();active=false;activeSlot=-1;requests.deactivate();box=null;}
  private static int slot(Minecraft c){return c.player.getInventory().getSelectedSlot();}
- public static void tick(Minecraft c,BlockPos target,BlockPos hit,boolean left,boolean right,boolean shift){
+ public static void tick(Minecraft c,BlockPos target,BlockPos hit,boolean left,boolean right,boolean shift,boolean reset){
   world(c);String id=BuildWandData.id(c.player.getMainHandItem());int slot=slot(c);
   if(!active||slot!=activeSlot||(!id.isEmpty()&&!id.equals(activeWand))){
    active=true;stage=0;activeWand=id;activeSlot=slot;requests.activate();
@@ -58,7 +58,8 @@ public final class BuildWandClient {
   }
   if(!c.mouseHandler.isMouseGrabbed()){box=null;WandPreviewState.clear();return;}
   if(BuildWandData.mode(c.player.getMainHandItem())!=0)target=WHEEL.target(target);
-  if(right){if(shift&&hit==null)requests.enqueue(new Click(BuildNetworking.CLEAR,BlockPos.ZERO));else requests.enqueue(new Click(shift?BuildNetworking.SELECT:BuildNetworking.RIGHT,shift?hit:target));}
+  if(reset){WHEEL.clear();requests.enqueue(new Click(BuildNetworking.RESET,BlockPos.ZERO));}
+  else if(right){if(shift&&hit==null)requests.enqueue(new Click(BuildNetworking.CLEAR,BlockPos.ZERO));else requests.enqueue(new Click(shift?BuildNetworking.SELECT:BuildNetworking.RIGHT,shift?hit:target));}
   else if(left)requests.enqueue(new Click(BuildNetworking.LEFT,target,stage==2?WHEEL.adjusted():null));
   var dispatch=requests.next(tick);
   if(dispatch!=null){var click=dispatch.query()?new Click(BuildNetworking.QUERY,BlockPos.ZERO):dispatch.action();ClientPlayNetworking.send(new BuildNetworking.Request(click.action(),click.pos(),revision,dispatch.sequence(),activeWand,slot,click.corners()==null?null:click.corners().first(),click.corners()==null?null:click.corners().second()));}

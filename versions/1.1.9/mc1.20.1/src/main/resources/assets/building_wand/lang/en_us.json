@@ -268,7 +268,7 @@
   "help.q5.build_8": "Ordinary blocks cost one item per cell; beds and doors cost one item per complete pair. Missing materials pause; refill to continue.",
   "help.q5.build_9": "Right-click cancels and keeps completed work. Unsupported blocks break or drop by game rules; placed items still cost material.",
   "help.q5.move_1": "Pick two points with left-click, scroll over a box face to adjust it, then left-click to lock the source.",
-  "help.q5.move_2": "Right-click for move preview or saving. Left-click to lock the destination, scroll to adjust its position, then left-click to move.",
+  "help.q5.move_2": "Aim the blue frame, left-click to show the projection, and scroll to adjust. Left-click again to move or right-click to aim again.",
   "help.q5.move_3": "Arrow keys move horizontally; Ctrl+Up/Down changes height; Alt+Left/Right rotates 90 degrees.",
   "help.q5.move_4": "No move count limit. Original controls and movement behavior are retained.",
   "help.q5.move_5": "Original block-state, container-data and failure-restoration handling is retained.",
@@ -425,7 +425,7 @@
   "aux.q5.first_next": "First point selected: aim at the second point and left-click to finish the range.",
   "aux.q5.selection_next": "Range selected: right-click settings to select this row, choose materials, transform or generate. Left-click starts a new range.",
   "aux.q5.build_next": "Building range selected: left-click to build; right-click to cancel.",
-  "aux.q5.move_next": "Move range selected. Right-click to open the action menu.",
+  "aux.q5.move_next": "Source selected. Left-click to lock the blue frame or right-click to save the projection file.",
   "aux.q5.delete_next": "Deletion range selected: left-click again to delete; right-click to cancel.",
   "aux.q5.connect_next": "Transform: left-click to attach. The group center block stays fixed; move around, above or below the region to face it toward you in 90-degree steps. Right-click switches to move; left-click confirms; Escape cancels. The face clicked when connecting stays facing you. All selected regions rotate together, preserving dimensions and relative contents.",
   "aux.q5.attached": "Attached, rotation mode: the center block stays fixed. Move around, above or below to face the region toward you in 90-degree steps. Right-click moves; left-click confirms; Escape cancels. The face clicked when connecting stays facing you. All selected regions rotate together, preserving dimensions and relative contents.",
@@ -447,5 +447,6 @@
   "aux.q5.move_menu": "Move Wand Actions",
   "aux.q5.move_preview": "Move Preview",
   "aux.q5.save_box": "Save Blueprint",
-  "aux.q5.transform_selection": "Select a placed shape before rotating or moving. With no checked rows, the current placed shape is used."
+  "aux.q5.transform_selection": "Select a placed shape before rotating or moving. With no checked rows, the current placed shape is used.",
+  "aux.q5.save_projection": "Save projection file"
 }

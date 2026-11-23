@@ -268,7 +268,7 @@
   "help.q5.build_8": "Bereichsbau erstellt zuerst eine Kiste. Kreativ startet per Knopf, Überleben mit allen angezeigten Materialien. Mengen sind geschätzte Maxima; nur Platzierungen verbrauchen Material, Reste werden zurückgegeben. Ein Gegenstand je vollständigem Bett/Tür-Paar. Einzelbau nutzt das Inventar.",
   "help.q5.build_9": "Rechtsklick bricht ab und erhält fertige Teile. Ohne Stütze gelten die Spielregeln für Zerstörung und Drops; Material wird trotzdem verbraucht.",
   "help.q5.move_1": "Zwei Punkte mit Linksklick wählen, die anvisierte Fläche mit dem Mausrad anpassen und den Quellbereich per Linksklick fixieren.",
-  "help.q5.move_2": "Rechtsklick öffnet die Vorschau- und Speicheroptionen. Ziel per Linksklick fixieren, per Mausrad verschieben und per Linksklick bestätigen.",
+  "help.q5.move_2": "Blauen Rahmen ausrichten, per Linksklick die Projektion zeigen und per Mausrad anpassen. Linksklick verschiebt, Rechtsklick richtet neu aus.",
   "help.q5.move_3": "Pfeiltasten verschieben horizontal; Ctrl+Auf/Ab ändert die Höhe; Alt+Links/Rechts dreht um 90 Grad.",
   "help.q5.move_4": "Kein Mengenlimit. Ursprüngliche Bedienung und Verschiebemethode bleiben erhalten.",
   "help.q5.move_5": "Ursprüngliche Sicherung von Blockzuständen und Behälterdaten sowie Wiederherstellung bei Fehlern bleiben erhalten.",
@@ -425,7 +425,7 @@
   "aux.q5.first_next": "Erster Punkt gewählt: zweiten Punkt anvisieren und Bereich mit Linksklick abschließen.",
   "aux.q5.selection_next": "Bereich gewählt: Rechtsklick öffnet Einstellungen für Zeile, Material, Drehen/Bewegen und Erzeugen. Linksklick beginnt einen neuen Bereich.",
   "aux.q5.build_next": "Baubereich gewählt: Linksklick erstellt die Baukiste, Rechtsklick bricht ab.",
-  "aux.q5.move_next": "Bereich ausgewählt. Rechtsklick öffnet das Aktionsmenü.",
+  "aux.q5.move_next": "Quellbereich gewählt. Linksklick fixiert den blauen Rahmen, Rechtsklick ermöglicht das Speichern der Projektionsdatei.",
   "aux.q5.delete_next": "Löschbereich gewählt: erneut links klicken zum Löschen; Rechtsklick bricht ab.",
   "aux.q5.connect_next": "Drehen/Bewegen: Linksklick verbindet. Der mittlere Block der Gruppe bleibt fest. Bewege dich um, über oder unter den Bereich: Er zeigt in 90°-Schritten zu dir. Rechtsklick wechselt zum Bewegen; Linksklick bestätigt; Esc bricht ab. Die beim Verbinden angeklickte Seite bleibt dir zugewandt. Alle gewählten Bereiche drehen sich gemeinsam; Maße und relative Inhalte bleiben erhalten.",
   "aux.q5.attached": "Verbunden, Drehmodus: Mittelpunktblock bleibt fest. Bewege dich um, über oder unter den Bereich, damit er in 90°-Schritten zu dir zeigt. Rechtsklick bewegt; Linksklick bestätigt; Esc bricht ab. Die beim Verbinden angeklickte Seite bleibt dir zugewandt. Alle gewählten Bereiche drehen sich gemeinsam; Maße und relative Inhalte bleiben erhalten.",
@@ -446,5 +446,6 @@
   "item.building_wand.generation_box": "Baukiste",
   "aux.q5.move_menu": "Aktionen des Verschiebestabs",
   "aux.q5.move_preview": "Verschiebevorschau",
-  "aux.q5.save_box": "Bauplan speichern"
+  "aux.q5.save_box": "Bauplan speichern",
+  "aux.q5.save_projection": "Projektionsdatei speichern"
 }

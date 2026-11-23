@@ -152,11 +152,8 @@ public final class AuxScreens {
   @Override protected boolean scrollPage(double amount){if(!read||amount==0)return false;page=Math.max(0,page+(amount<0?1:-1));refresh();return true;}
  }
  public static final class MoveMenu extends Base {
-  private final Runnable preview;
-
-  public MoveMenu(Runnable preview) {
+  public MoveMenu() {
    super("move_menu");
-   this.preview = preview;
   }
 
   @Override protected void init() {
@@ -165,11 +162,7 @@ public final class AuxScreens {
    h = Math.min(height-16, 132);
    x = (width-w)/2;
    y = (height-h)/2;
-   button(t("move_preview"), x+12, y+32, w-24, () -> {
-    minecraft.setScreenAndShow(null);
-    preview.run();
-   });
-   button(Component.translatable("blueprint.q5.save_title"), x+12, y+58, w-24,
+   button(Component.translatable("aux.q5.save_projection"), x+12, y+39, w-24,
        () -> minecraft.setScreenAndShow(new cn.quit5700.buildingwand.client.BlueprintSaveScreen(this, null)));
    button(t("close"), x+12, y+h-28, w-24, this::onClose);
   }

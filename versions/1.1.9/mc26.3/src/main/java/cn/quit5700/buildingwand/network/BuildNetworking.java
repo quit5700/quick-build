@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public final class BuildNetworking {
- public static final int LEFT=0,RIGHT=1,SELECT=2,QUERY=3,CLEAR=4;
+ public static final int LEFT=0,RIGHT=1,SELECT=2,QUERY=3,CLEAR=4,RESET=5;
  public static void register(){PayloadTypeRegistry.serverboundPlay().register(Request.ID,Request.CODEC);PayloadTypeRegistry.clientboundPlay().register(State.ID,State.CODEC);ServerPlayNetworking.registerGlobalReceiver(Request.ID,(p,c)->c.server().execute(()->BuildWandServer.handle(c.player(),p)));PayloadTypeRegistry.serverboundPlay().register(CancelAll.ID,CancelAll.CODEC);PayloadTypeRegistry.clientboundPlay().register(Cancelled.ID,Cancelled.CODEC);ServerPlayNetworking.registerGlobalReceiver(CancelAll.ID,(p,c)->c.server().execute(()->ServerPlayNetworking.send(c.player(),new Cancelled(BuildWandServer.cancelAll(c.player())+cn.quit5700.buildingwand.aux.AuxServer.cancelAll(c.player())))));BuildWandServer.register();}
  public record Request(int action,BlockPos pos,long revision,long sequence,String wand,int slot,BlockPos adjustedFirst,BlockPos adjustedSecond) implements CustomPacketPayload{
   public Request(int action,BlockPos pos,long revision,long sequence,String wand,int slot){this(action,pos,revision,sequence,wand,slot,null,null);}

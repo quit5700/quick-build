@@ -79,5 +79,16 @@
   "qb.route.tangents": "접선 표시",
   "qb.route.markers": "노드 표식 생성",
   "qb.route.delete": "%s번 길찾기 블록 모두 삭제",
-  "qb.route.marker_result": "표식 %1$s개를 배치했고 %2$s곳에는 배치할 수 없습니다"
+  "qb.route.marker_result": "표식 %1$s개를 배치했고 %2$s곳에는 배치할 수 없습니다",
+  "qb.route.shared": "%s번 경로 블록 모두에 설정 적용",
+  "qb.route.baseline_at": "수평 기준 · Y=%s",
+  "qb.route.pillar_note": "연결된 경로를 같은 색의 빛기둥으로 표시",
+  "qb.route.arrow_note": "연결된 이웃 블록을 화살표로 표시",
+  "qb.route.line_note": "이웃 블록을 같은 색의 직선으로 연결",
+  "qb.route.base_missing": "먼저 원 기준 선택",
+  "qb.route.base_at": "원 기준 %1$s-%2$s",
+  "qb.route.guide_delete": "%1$s번 경로 블록 삭제: %2$s",
+  "qb.route.guide_open": "웅크리고 우클릭하면 공통 설정이 열립니다. 각 블록은 수직 빛기둥을 유지합니다.",
+  "qb.route.guide_links": "같은 번호를 놓은 순서대로 연결합니다. 빛기둥, 화살표, 직선을 선택하고 필요하면 수평 기준을 설정합니다.",
+  "qb.route.guide_circle": "원은 기준을 확정하고 다른 같은 번호 블록의 순번을 입력해 적용합니다. 접선을 표시하면 마커를 생성할 수 있습니다."
 }
