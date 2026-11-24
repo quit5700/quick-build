@@ -90,5 +90,8 @@
   "qb.route.guide_delete": "Delete route %1$s blocks: %2$s",
   "qb.route.guide_open": "Sneak and right-click for shared route settings. Each block keeps a vertical beam.",
   "qb.route.guide_links": "Place same-route blocks to connect them in order. Choose pillars, arrows, or lines. Arrows and lines offer a horizontal reference.",
-  "qb.route.guide_circle": "For a circle, confirm the reference, enter another block’s sequence number, and apply. Show tangents to generate markers."
+  "qb.route.guide_circle": "For a circle, confirm the reference, enter another block’s sequence number, and apply. Show tangents to generate markers.",
+  "qb.route.marker_status": "Existing %1$s, placed %2$s, waiting for chunks %3$s, blocked %4$s",
+  "qb.route.xaero_line": "Line %s",
+  "qb.route.xaero_circle_name": "%s (Circle)"
 }

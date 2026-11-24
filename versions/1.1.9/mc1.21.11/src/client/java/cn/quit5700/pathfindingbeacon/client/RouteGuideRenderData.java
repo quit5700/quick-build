@@ -33,11 +33,8 @@ public final class RouteGuideRenderData {
             if(a==null || b==null || (a.position().x()==b.position().x() && a.position().z()==b.position().z()))return;
             var circle=RouteGuideGeometry.diameter(a.position(),b.position());
             for(Segment line:circle.outline(.125,192))result.add(new Stroke(number,line,false));
-            if(guide.tangents())for(var marker:circle.markers()){
+            for(var marker:circle.markers()){
                 Point point=marker.point();
-                Point start=new Point(point.x()-1.75*marker.tangentX(),point.y(),point.z()-1.75*marker.tangentZ());
-                Point end=new Point(point.x()+1.75*marker.tangentX(),point.y(),point.z()+1.75*marker.tangentZ());
-                result.add(new Stroke(number,new Segment(start,end),false));
                 result.add(new Stroke(number,new Segment(new Point(point.x(),point.y()-.18,point.z()),
                         new Point(point.x(),point.y()+.4,point.z())),false));
             }

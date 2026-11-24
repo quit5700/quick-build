@@ -52,4 +52,11 @@ final class RouteGuideGeometryTest {
         new RouteService(reloaded).place(1,author,b);
         assertEquals(3,reloaded.node(b).sequence());
     }
+    @org.junit.jupiter.api.Test
+    void clockwiseFromEnteredEndpointUsesTheBasesHeight() {
+        assertEquals(java.util.List.of(new RoutePosition(100000, 0, 100000), new RoutePosition(0, 0, 0)),
+                RouteGuideGeometry.clockwiseSides(new RoutePosition(100000, 0, 0), new RoutePosition(0, 0, 100000)));
+        assertEquals(java.util.List.of(new RoutePosition(500000, -60, -500000), new RoutePosition(500000, -60, 500000)),
+                RouteGuideGeometry.clockwiseSides(new RoutePosition(0, -60, 0), new RoutePosition(1000000, -60, 0)));
+    }
 }

@@ -90,5 +90,8 @@
   "qb.route.guide_delete": "%1$s 番の経路ブロックを削除：%2$s",
   "qb.route.guide_open": "スニーク＋右クリックで共通設定。各ブロックに垂直の光柱が残ります。",
   "qb.route.guide_links": "同番号を置いた順に接続。光柱、矢印、直線を切替。矢印と直線には水平基準があります。",
-  "qb.route.guide_circle": "円は基準を確認し、同番号の別ブロックの連番を入力して適用。接線を表示してマーカーを生成できます。"
+  "qb.route.guide_circle": "円は基準を確認し、同番号の別ブロックの連番を入力して適用。接線を表示してマーカーを生成できます。",
+  "qb.route.marker_status": "既存 %1$s、配置 %2$s、チャンク待ち %3$s、配置不可 %4$s",
+  "qb.route.xaero_line": "%s 号線",
+  "qb.route.xaero_circle_name": "%s（円）"
 }

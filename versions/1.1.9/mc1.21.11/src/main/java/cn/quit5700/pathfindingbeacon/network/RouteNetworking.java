@@ -39,6 +39,13 @@ public final class RouteNetworking {
     }
 
     public static void registerServer() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server->{
+            if(server.getTickCount()%20!=0)return;
+            for(ServerLevel world:server.getAllLevels()) {
+                var state=WorldRouteManager.state(world);
+                state.circlePlans().forEach((number,plan)->processMarkers(world,state,number,plan));
+            }
+        });
         PayloadTypeRegistry.playS2C().register(RouteSnapshotPayload.ID, RouteSnapshotPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(GuideEdit.ID,GuideEdit.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(GuideEdit.ID,(request,context)->
@@ -103,35 +110,78 @@ public final class RouteNetworking {
                 if(old.mode()!=3 || request.value()==old.circleBase() || data.sequence(number,request.value())==null)return;
                 next=old.withEnd(request.value());
             }
-            case 5 -> {if(old.mode()==3)next=old.toggleTangents();}
-            case 6 -> {if(old.mode()==3)generateMarkers(world,player,number,block,data,old);return;}
+            case 6 -> {if(old.mode()==3)generateMarkers(world,player,number,persistent,old);return;}
             default -> {return;}
         }
+        if(old.mode()!=next.mode() || old.circleBase()!=next.circleBase() || old.circleEnd()!=next.circleEnd())
+            persistent.setCirclePlan(number,null);
         data.setGuide(number,next);
         persistent.setDirty();
         syncWorld(world);
     }
 
-    private static void generateMarkers(ServerLevel world,ServerPlayer player,int number,PathfindingBlock block,
-            cn.quit5700.pathfindingbeacon.route.RouteData data,RouteGuideSettings guide){
+    private static void generateMarkers(ServerLevel world,ServerPlayer player,int number,
+            RoutePersistentState state,RouteGuideSettings guide) {
+        var data=state.data();
         var base=data.sequence(number,guide.circleBase());
-        var end=data.sequence(number,guide.circleEnd());
-        if(base==null || end==null || base.equals(end))return;
-        var circle=RouteGuideGeometry.diameter(base.position(),end.position());
-        int added=0,blocked=0;
-        for(var marker:circle.markers()){
-            var point=marker.point();
-            BlockPos target=BlockPos.containing(point.x(),point.y(),point.z());
-            if(world.isOutsideBuildHeight(target)||!world.hasChunk(target.getX()>>4,target.getZ()>>4)){blocked++;continue;}
-            if(world.getBlockState(target).is(block))continue;
-            if(!world.getBlockState(target).isAir()||WorldRouteManager.hasNumberAtColumn(world,number,target.getX(),target.getZ())){
-                blocked++;continue;
-            }
-            if(!world.setBlock(target,block.defaultBlockState(),Block.UPDATE_ALL)){blocked++;continue;}
-            WorldRouteManager.place(world,number,player.getUUID(),target);
-            added++;
+        var start=data.sequence(number,guide.circleEnd());
+        if(start==null || base==null) return;
+        var targets=RouteGuideGeometry.clockwiseSides(start.position(),base.position());
+        if(targets.size()!=2)return;
+        var plan=state.circlePlan(number);
+        if(plan==null || !plan.start().equals(start.position()) || !plan.base().equals(base.position())) {
+            long firstSequence=sequenceForTarget(data,number,targets.get(0),start,base);
+            long lastSequence=sequenceForTarget(data,number,targets.get(1),start,base);
+            plan=new RoutePersistentState.CirclePlan(start.position(),base.position(),firstSequence,lastSequence);
+            state.setCirclePlan(number,plan);
         }
-        player.sendSystemMessage(Component.translatable("qb.route.marker_result",added,blocked));
+        var counts=processMarkers(world,state,number,plan);
+        player.sendSystemMessage(Component.translatable("qb.route.marker_status",counts[0]+2,counts[1],counts[2],counts[3]));
+    }
+
+    private static long sequenceForTarget(cn.quit5700.pathfindingbeacon.route.RouteData data,
+            int number,RoutePosition target,RouteNode start,RouteNode base) {
+        if(target.equals(start.position())) return start.sequence();
+        if(target.equals(base.position())) return base.sequence();
+        var existing=data.node(target);
+        return existing!=null && existing.number()==number ? existing.sequence() : data.allocateNodeSequence(number);
+    }
+
+    private static int[] processMarkers(ServerLevel world,RoutePersistentState state,int number,
+            RoutePersistentState.CirclePlan plan) {
+        var guide=state.data().guide(number);
+        var start=state.data().sequence(number,guide.circleEnd());
+        var base=state.data().sequence(number,guide.circleBase());
+        int[] counts=new int[4];
+        if(guide.mode()!=RouteGuideSettings.CIRCLE || start==null || base==null
+                || !start.position().equals(plan.start()) || !base.position().equals(plan.base())){
+            state.setCirclePlan(number,null);
+            return counts;
+        }
+        var targets=RouteGuideGeometry.clockwiseSides(start.position(),base.position());
+        // A remote endpoint may be unloaded. Get the registered block by route number.
+        var routeBlock=cn.quit5700.pathfindingbeacon.registry.ModBlocks.ROUTE_BLOCKS.get(number-1);
+        boolean changed=false;
+        for(int i=0;i<targets.size();i++){
+            RoutePosition coordinate=targets.get(i);
+            if(coordinate.equals(start.position()) || coordinate.equals(base.position()))continue;
+            var existing=state.data().node(coordinate);
+            if(existing!=null && existing.number()==number){counts[0]++;continue;}
+            BlockPos pos=WorldRouteManager.toBlockPos(coordinate);
+            if(world.isOutsideBuildHeight(pos)){counts[3]++;continue;}
+            if(!world.hasChunk(pos.getX()>>4,pos.getZ()>>4)){counts[2]++;continue;}
+            if(!world.getBlockState(pos).isAir() || WorldRouteManager.hasNumberAtColumn(world,number,pos.getX(),pos.getZ())){
+                counts[3]++;
+                continue;
+            }
+            if(!world.setBlock(pos,routeBlock.defaultBlockState(),Block.UPDATE_ALL)){counts[3]++;continue;}
+            state.service().place(number,start.placedBy(),coordinate,i==0?plan.next():plan.last());
+            counts[1]++;
+            changed=true;
+        }
+        if(counts[2]==0)state.setCirclePlan(number,null);
+        if(changed){state.setDirty();syncWorld(world);}
+        return counts;
     }
 
     public record RouteSnapshotPayload(List<RouteNode> nodes, List<RouteEdge> edges, Map<Integer,RouteGuideSettings> guides) implements CustomPacketPayload {

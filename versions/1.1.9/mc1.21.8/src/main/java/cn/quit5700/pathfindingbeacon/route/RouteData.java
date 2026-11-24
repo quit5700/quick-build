@@ -112,7 +112,7 @@ public final class RouteData {
                 .containsKey(new EdgeKey(first, second));
     }
 
-    long allocateNodeSequence(int number) {
+    public long allocateNodeSequence(int number) {
         long sequence = nextNodeSequences.getOrDefault(number, 1L);
         nextNodeSequences.put(number, Math.incrementExact(sequence));
         return sequence;

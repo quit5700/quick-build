@@ -38,6 +38,15 @@ public final class RouteGuideGeometry {
         }
     }
 
+    /** Positions to generate, in clockwise order when viewed from above with north up. */
+    public static List<RoutePosition> clockwiseSides(RoutePosition first, RoutePosition base) {
+        if (first.x()==base.x() && first.z()==base.z()) return List.of();
+        long x=(long)first.x()+base.x()+1, z=(long)first.z()+base.z()+1;
+        long dx=(long)base.x()-first.x(), dz=(long)base.z()-first.z();
+        return List.of(new RoutePosition((int)Math.floorDiv(x+dz,2),base.y(),(int)Math.floorDiv(z-dx,2)),
+                new RoutePosition((int)Math.floorDiv(x-dz,2),base.y(),(int)Math.floorDiv(z+dx,2)));
+    }
+
     public static Circle diameter(RoutePosition first, RoutePosition second) {
         double x = (double)second.x()-first.x(), z = (double)second.z()-first.z();
         double distance = Math.hypot(x,z);

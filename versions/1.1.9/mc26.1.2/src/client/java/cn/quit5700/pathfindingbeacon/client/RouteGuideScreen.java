@@ -47,7 +47,7 @@ public final class RouteGuideScreen extends AuxScreens.Base {
             String[] modes={"pillars","arrows","straight","circle"};
             for(int i=0;i<modes.length;i++){
                 final int mode=i;
-                button(Component.literal(guide.mode()==i?"◉ ":"○ ").append(label(modes[i])),
+                button(label(modes[i]),
                         left+(i%2)*(width/2),row+(i/2)*24,width/2-4,
                         ()->{if(mode==3){confirmCircle=true;refresh();}else edit(0,mode);});
             }
@@ -84,8 +84,7 @@ public final class RouteGuideScreen extends AuxScreens.Base {
                     double radius=RouteGuideGeometry.diameter(a.position(),b.position()).radius();
                     button(label("radius",String.format(java.util.Locale.ROOT,"%.2f",radius)),left,row+23,width,()->{}).active=false;
                 }
-                toggle(label("tangents"),left,row+46,width/2-4,guide.tangents(),()->edit(5,0));
-                button(label("markers"),left+width/2,row+46,width/2-4,()->edit(6,0)).active=ready && guide.tangents();
+                button(label("markers"),left,row+46,width,()->edit(6,0)).active=ready;
             }
         }
         int deleteWidth=Math.min(width,Math.max(146,font.width(label("delete",node.number()))+16));
@@ -101,6 +100,17 @@ public final class RouteGuideScreen extends AuxScreens.Base {
             int modeX = x+12+(guide.mode()%2)*(innerWidth/2);
             int modeY = modeRow+(guide.mode()/2)*24;
             border(graphics, modeX-1, modeY-1, innerWidth/2-2, 22, 0xFF315B86);
+            for(int mode=0;mode<4;mode++){
+                int cx=x+20+(mode%2)*(innerWidth/2), cy=modeRow+10+(mode/2)*24;
+                graphics.fill(cx-2,cy-3,cx+3,cy-2,0xFF303030);
+                graphics.fill(cx-2,cy+3,cx+3,cy+4,0xFF303030);
+                graphics.fill(cx-3,cy-2,cx-2,cy+3,0xFF303030);
+                graphics.fill(cx+3,cy-2,cx+4,cy+3,0xFF303030);
+                if(mode==guide.mode()){
+                    graphics.fill(cx-1,cy,cx+2,cy+1,0xFF315B86);
+                    graphics.fill(cx,cy-1,cx+1,cy+2,0xFF315B86);
+                }
+            }
             Component description = switch (guide.mode()) {
                 case RouteGuideSettings.ARROWS -> label("arrow_note");
                 case RouteGuideSettings.STRAIGHT -> label("line_note");

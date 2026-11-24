@@ -24,4 +24,23 @@ class RouteSerializationTest {
         assertEquals(original.order(7), restored.order(7));
         assertEquals(original.edges(7), restored.edges(7));
     }
+    @Test
+    void delayedPlanKeepsTheClockwiseNumbersAcrossSavingAndPlacement() {
+        var state=new RoutePersistentState();
+        UUID player=UUID.randomUUID();
+        var first=new RoutePosition(0,-60,0);
+        var base=new RoutePosition(1000000,-60,0);
+        state.service().place(1,player,first);
+        state.service().place(1,player,base);
+        state.setCirclePlan(1,new RoutePersistentState.CirclePlan(first,base,
+                state.data().allocateNodeSequence(1),state.data().allocateNodeSequence(1)));
+        var restored=RoutePersistentState.fromNbt(state.writeNbt(new net.minecraft.nbt.CompoundTag()));
+        var plan=restored.circlePlan(1);
+        var sides=RouteGuideGeometry.clockwiseSides(first,base);
+        restored.service().place(1,player,sides.get(1),plan.last());
+        restored.service().place(1,player,sides.get(0),plan.next());
+        assertEquals(sides.get(0),restored.data().sequence(1,3).position());
+        assertEquals(sides.get(1),restored.data().sequence(1,4).position());
+        assertEquals(5L,restored.data().allocateNodeSequence(1));
+    }
 }

@@ -51,6 +51,7 @@ public final class ClientRouteState {
         nodeColumns=Map.copyOf(columns);
         strokes=RouteGuideRenderData.build(nodes,snapshot.edges(),guides);
         var mc=Minecraft.getInstance();
+        XaeroRouteWaypoints.accept(mc,nodes,guides);
         if(mc.screen instanceof RouteGuideScreen screen)screen.refresh();
     }
     public static void action(BlockPos pos,int action,long value) {
@@ -59,6 +60,7 @@ public final class ClientRouteState {
     }
     public static void deleteNumber(int number){action(BlockPos.ZERO,7,number);}
     public static void registerReceiver() {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(XaeroRouteWaypoints::tick);
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player,world,hand,hit)->{
             if(!(world.isClientSide()) || hand!=InteractionHand.MAIN_HAND || player.isSpectator() || !player.isShiftKeyDown()
                     || !(world.getBlockState(hit.getBlockPos()).getBlock() instanceof PathfindingBlock))return InteractionResult.PASS;

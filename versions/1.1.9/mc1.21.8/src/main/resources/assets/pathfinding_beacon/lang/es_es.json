@@ -90,5 +90,8 @@
   "qb.route.guide_delete": "Borrar los bloques de la ruta %1$s: %2$s",
   "qb.route.guide_open": "Agáchate y haz clic derecho para abrir los ajustes compartidos. Cada bloque conserva un haz vertical.",
   "qb.route.guide_links": "Los bloques del mismo número se unen por orden de colocación. Las flechas y rectas admiten una referencia horizontal.",
-  "qb.route.guide_circle": "Confirma la referencia del círculo, introduce el índice de otro bloque de la misma ruta y aplica. Muestra las tangentes para generar marcadores."
+  "qb.route.guide_circle": "Confirma la referencia del círculo, introduce el índice de otro bloque de la misma ruta y aplica. Muestra las tangentes para generar marcadores.",
+  "qb.route.marker_status": "Existentes %1$s, colocados %2$s, zona pendiente %3$s, bloqueados %4$s",
+  "qb.route.xaero_line": "Línea %s",
+  "qb.route.xaero_circle_name": "%s (Círculo)"
 }
