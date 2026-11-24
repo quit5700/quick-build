@@ -90,5 +90,8 @@
   "qb.route.guide_delete": "Route %1$s löschen: %2$s",
   "qb.route.guide_open": "Schleichen und rechtsklicken öffnet die gemeinsamen Einstellungen. Jeder Block behält einen senkrechten Strahl.",
   "qb.route.guide_links": "Blöcke gleicher Nummer verbinden sich in Platzierreihenfolge. Pfeile und Geraden unterstützen eine horizontale Referenz.",
-  "qb.route.guide_circle": "Kreisreferenz bestätigen, eine andere Blocknummer derselben Route eingeben und anwenden. Tangenten zeigen, um Marker zu erzeugen."
+  "qb.route.guide_circle": "Kreisreferenz bestätigen, eine andere Blocknummer derselben Route eingeben und anwenden. Tangenten zeigen, um Marker zu erzeugen.",
+  "qb.route.marker_status": "Vorhanden %1$s, gesetzt %2$s, Chunk ausstehend %3$s, blockiert %4$s",
+  "qb.route.xaero_line": "Linie %s",
+  "qb.route.xaero_circle_name": "%s (Kreis)"
 }

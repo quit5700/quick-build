@@ -18,6 +18,10 @@ public final class RouteService {
     }
 
     public PlacementResult place(int number, UUID player, RoutePosition position) {
+        return place(number,player,position,0);
+    }
+
+    public PlacementResult place(int number, UUID player, RoutePosition position, long reservedSequence) {
         validateNumber(number);
         boolean duplicate = data.nodes().stream().anyMatch(node ->
                 node.number() == number
@@ -27,7 +31,7 @@ public final class RouteService {
             return new PlacementResult(PlacementStatus.DUPLICATE_XZ, null);
         }
 
-        RouteNode node = new RouteNode(number, player, position, true, data.allocateNodeSequence(number));
+        RouteNode node = new RouteNode(number, player, position, true, reservedSequence>0 ? reservedSequence : data.allocateNodeSequence(number));
         data.mutableNodes().put(position, node);
 
         ArrayList<RoutePosition> order = data.mutableOrder(number);

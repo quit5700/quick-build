@@ -1,5 +1,7 @@
 # 当前项目问题索引
 
+- [1.1.10-test3 圆形标记补放和 Xaero 小地图](BUG-20261124-CIRCLE-WAYPOINTS.md)
+
 - [1.1.10-test2 寻路客户端和编号说明](BUG-20261123-ROUTE-GUIDE-TEST2.md)
 
 - [1.1.10-test1：选区确认及照明跨区块扫描](BUG-20261122-SELECTION-LIGHT.md)

@@ -28,6 +28,16 @@ public final class RoutePersistentState extends SavedData {
             null
     );
 
+    public record CirclePlan(RoutePosition start, RoutePosition base, long next, long last) {}
+    private final Map<Integer,CirclePlan> circlePlans=new HashMap<>();
+
+    public CirclePlan circlePlan(int number) { return circlePlans.get(number); }
+    public Map<Integer,CirclePlan> circlePlans() { return Map.copyOf(circlePlans); }
+    public void setCirclePlan(int number,CirclePlan plan) {
+        if(plan==null) circlePlans.remove(number); else circlePlans.put(number,plan);
+        setDirty();
+    }
+
     private final RouteData data;
     private final RouteService service;
 
@@ -114,6 +124,17 @@ public final class RoutePersistentState extends SavedData {
             entry.putBoolean("Tangents",guide.tangents());guideList.add(entry);
         });
         nbt.put("Guides",guideList);
+        ListTag plans=new ListTag();
+        circlePlans.forEach((number,plan)->{
+            CompoundTag entry=new CompoundTag();
+            entry.putInt("Number",number);
+            entry.putIntArray("Start",new int[]{plan.start().x(),plan.start().y(),plan.start().z()});
+            entry.putIntArray("Base",new int[]{plan.base().x(),plan.base().y(),plan.base().z()});
+            entry.putLong("Next",plan.next());
+            entry.putLong("Last",plan.last());
+            plans.add(entry);
+        });
+        nbt.put("CircleMarkerPlans",plans);
         return nbt;
     }
 
@@ -185,7 +206,18 @@ public final class RoutePersistentState extends SavedData {
                 edges,
                 Math.max(1L, nbt.getLong("NextEdgeOrder")), nextSequences, guides
         );
-        return new RoutePersistentState(RouteData.fromSnapshot(snapshot));
+        var state=new RoutePersistentState(RouteData.fromSnapshot(snapshot));
+        ListTag pending=nbt.getList("CircleMarkerPlans", 10);
+        for(int i=0;i<pending.size();i++){
+            var entry=pending.getCompound(i);
+            int number=entry.getInt("Number");
+            int[] a=entry.getIntArray("Start"), b=entry.getIntArray("Base");
+            if(number>=1 && number<=30 && a.length==3 && b.length==3) {
+                state.circlePlans.put(number,new CirclePlan(new RoutePosition(a[0],a[1],a[2]),
+                        new RoutePosition(b[0],b[1],b[2]),entry.getLong("Next"),entry.getLong("Last")));
+            }
+        }
+        return state;
     }
 
     private static CompoundTag writePosition(RoutePosition position) {
