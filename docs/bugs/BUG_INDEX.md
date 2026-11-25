@@ -1,5 +1,7 @@
 # 当前项目问题索引
 
+- [1.1.10-test5 Xaero 普通路标与旧图刷新](BUG-20261125-XAERO-PERMANENT-WAYPOINTS.md)
+
 - [1.1.10-test4 圆形规划路标](FEATURE-20261125-CIRCLE-PREVIEW-WAYPOINTS.md)
 
 - [1.1.10-test3 圆形标记补放和 Xaero 小地图](BUG-20261124-CIRCLE-WAYPOINTS.md)
