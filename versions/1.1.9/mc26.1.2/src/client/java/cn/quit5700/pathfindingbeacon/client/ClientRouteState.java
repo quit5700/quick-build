@@ -40,7 +40,7 @@ public final class ClientRouteState {
         return null;
     }
     private static void apply(RouteNetworking.RouteSnapshotPayload snapshot) {
-        nodes=snapshot.nodes();guides=snapshot.guides();
+        nodes=snapshot.nodes().stream().filter(node->node.sequence()>=0).toList();guides=snapshot.guides();
         var original=snapshot.edges().stream().filter(edge->guide(edge.number()).mode()==RouteGuideSettings.PILLARS).toList();
         resolver=BeamColumnResolver.resolve(nodes,original);
         var columns=new java.util.HashMap<cn.quit5700.pathfindingbeacon.route.Column,List<Integer>>();
@@ -51,7 +51,7 @@ public final class ClientRouteState {
         nodeColumns=Map.copyOf(columns);
         strokes=RouteGuideRenderData.build(nodes,snapshot.edges(),guides);
         var mc=Minecraft.getInstance();
-        XaeroRouteWaypoints.accept(mc,nodes,guides);
+        XaeroRouteWaypoints.accept(mc,snapshot.nodes(),guides);
         if(mc.screen instanceof RouteGuideScreen screen)screen.refresh();
     }
     public static void action(BlockPos pos,int action,long value) {

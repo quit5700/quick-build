@@ -38,7 +38,12 @@ public final class RouteNetworking {
             if(server.getTickCount()%20!=0)return;
             for(ServerLevel world:server.getAllLevels()) {
                 var state=WorldRouteManager.state(world);
-                state.circlePlans().forEach((number,plan)->processMarkers(world,state,number,plan));
+                state.circlePlans().forEach((number,plan)->{
+                    if(!plan.armed())return;
+                    var current=state.prepareCirclePlan(number);
+                    if(current==null)state.setCirclePlan(number,null);
+                    else if(current.armed())processMarkers(world,state,number,current);
+                });
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(GUIDE_EDIT,(server,player,handler,buf,response)->{
@@ -54,7 +59,7 @@ public final class RouteNetworking {
     public static void syncPlayer(ServerPlayer player) {
         RoutePersistentState state = WorldRouteManager.state((ServerLevel) player.level());
         FriendlyByteBuf buf = PacketByteBufs.create();
-        new RouteSnapshotPayload(List.copyOf(state.data().nodes()), List.copyOf(state.data().allEdges()), state.data().guides()).write(buf);
+        new RouteSnapshotPayload(state.nodesForClient(), List.copyOf(state.data().allEdges()), state.data().guides()).write(buf);
         ServerPlayNetworking.send(player, ROUTE_SNAPSHOT, buf);
     }
 
@@ -96,7 +101,7 @@ public final class RouteNetworking {
                 if(old.mode()!=3 || request.value()==old.circleBase() || data.sequence(number,request.value())==null)return;
                 next=old.withEnd(request.value());
             }
-            case 6 -> {if(old.mode()==3)generateMarkers(world,player,number,persistent,old);return;}
+            case 6 -> {if(old.mode()==3)generateMarkers(world,player,number,persistent);return;}
             default -> {return;}
         }
         if(old.mode()!=next.mode() || old.circleBase()!=next.circleBase() || old.circleEnd()!=next.circleEnd())
@@ -107,30 +112,13 @@ public final class RouteNetworking {
     }
 
     private static void generateMarkers(ServerLevel world,ServerPlayer player,int number,
-            RoutePersistentState state,RouteGuideSettings guide) {
-        var data=state.data();
-        var base=data.sequence(number,guide.circleBase());
-        var start=data.sequence(number,guide.circleEnd());
-        if(start==null || base==null) return;
-        var targets=RouteGuideGeometry.clockwiseSides(start.position(),base.position());
-        if(targets.size()!=2)return;
-        var plan=state.circlePlan(number);
-        if(plan==null || !plan.start().equals(start.position()) || !plan.base().equals(base.position())) {
-            long firstSequence=sequenceForTarget(data,number,targets.get(0),start,base);
-            long lastSequence=sequenceForTarget(data,number,targets.get(1),start,base);
-            plan=new RoutePersistentState.CirclePlan(start.position(),base.position(),firstSequence,lastSequence);
-            state.setCirclePlan(number,plan);
-        }
+            RoutePersistentState state) {
+        var plan=state.prepareCirclePlan(number);
+        if(plan==null)return;
+        plan=plan.withArmed(true);
+        state.setCirclePlan(number,plan);
         var counts=processMarkers(world,state,number,plan);
         player.sendSystemMessage(Component.translatable("qb.route.marker_status",counts[0]+2,counts[1],counts[2],counts[3]));
-    }
-
-    private static long sequenceForTarget(cn.quit5700.pathfindingbeacon.route.RouteData data,
-            int number,RoutePosition target,RouteNode start,RouteNode base) {
-        if(target.equals(start.position())) return start.sequence();
-        if(target.equals(base.position())) return base.sequence();
-        var existing=data.node(target);
-        return existing!=null && existing.number()==number ? existing.sequence() : data.allocateNodeSequence(number);
     }
 
     private static int[] processMarkers(ServerLevel world,RoutePersistentState state,int number,
@@ -165,7 +153,7 @@ public final class RouteNetworking {
             counts[1]++;
             changed=true;
         }
-        if(counts[2]==0)state.setCirclePlan(number,null);
+        if(counts[2]==0)state.setCirclePlan(number,plan.withArmed(false));
         if(changed){state.setDirty();syncWorld(world);}
         return counts;
     }

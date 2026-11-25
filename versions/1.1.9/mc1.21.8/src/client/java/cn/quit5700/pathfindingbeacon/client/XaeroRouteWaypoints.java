@@ -32,7 +32,11 @@ final class XaeroRouteWaypoints {
         level=client.level;
         Map<Integer,List<RouteNode>> groups = new TreeMap<>();
         for (RouteNode node : nodes) {
-            if (node.active()) groups.computeIfAbsent(node.number(), ignored -> new ArrayList<>()).add(node);
+            if(node.active() || node.sequence()<0) {
+                RouteNode waypoint = node.sequence()<0
+                        ? new RouteNode(node.number(),node.placedBy(),node.position(),true,-node.sequence()) : node;
+                groups.computeIfAbsent(node.number(), ignored -> new ArrayList<>()).add(waypoint);
+            }
         }
         Map<Integer,List<Entry>> pending = new TreeMap<>();
         groups.forEach((number,group) -> {

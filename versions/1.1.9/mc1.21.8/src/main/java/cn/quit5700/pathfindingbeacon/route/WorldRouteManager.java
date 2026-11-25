@@ -24,7 +24,8 @@ public final class WorldRouteManager {
 
     public static PlacementResult place(ServerLevel world, int number, UUID player, BlockPos pos) {
         RoutePersistentState state = state(world);
-        PlacementResult result = state.service().place(number, player, toRoutePosition(pos));
+        RoutePosition position=toRoutePosition(pos);
+        PlacementResult result = state.service().place(number,player,position,state.reservedSequenceAt(number,position));
         state.setDirty();
         RouteNetworking.syncWorld(world);
         return result;

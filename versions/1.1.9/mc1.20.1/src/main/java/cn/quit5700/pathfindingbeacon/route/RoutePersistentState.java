@@ -23,7 +23,11 @@ public final class RoutePersistentState extends SavedData {
             RoutePersistentState::toDynamic
     );
 
-    public record CirclePlan(RoutePosition start, RoutePosition base, long next, long last) {}
+    public record CirclePlan(RoutePosition start, RoutePosition base, long next, long last, boolean armed) {
+        public CirclePlan withArmed(boolean value) {
+            return new CirclePlan(start,base,next,last,value);
+        }
+    }
     private final Map<Integer,CirclePlan> circlePlans=new HashMap<>();
 
     public CirclePlan circlePlan(int number) { return circlePlans.get(number); }
@@ -31,6 +35,70 @@ public final class RoutePersistentState extends SavedData {
     public void setCirclePlan(int number,CirclePlan plan) {
         if(plan==null) circlePlans.remove(number); else circlePlans.put(number,plan);
         setDirty();
+    }
+
+    public CirclePlan prepareCirclePlan(int number) {
+        var guide=data.guide(number);
+        RouteNode start=data.sequence(number,guide.circleEnd());
+        RouteNode base=data.sequence(number,guide.circleBase());
+        if(guide.mode()!=RouteGuideSettings.CIRCLE || start==null || base==null) return null;
+        var targets=RouteGuideGeometry.clockwiseSides(start.position(),base.position());
+        if(targets.size()!=2)return null;
+
+        CirclePlan plan=circlePlan(number);
+        if(plan==null || !plan.start().equals(start.position()) || !plan.base().equals(base.position())) {
+            long next=sequenceForTarget(number,targets.get(0));
+            long last=targets.get(0).equals(targets.get(1)) ? next : sequenceForTarget(number,targets.get(1));
+            plan=new CirclePlan(start.position(),base.position(),next,last,false);
+            setCirclePlan(number,plan);
+        } else {
+            long next=refreshReservedSequence(number,targets.get(0),plan.next());
+            long last=targets.get(0).equals(targets.get(1)) ? next
+                    : refreshReservedSequence(number,targets.get(1),plan.last());
+            if(next!=plan.next() || last!=plan.last()) {
+                plan=new CirclePlan(plan.start(),plan.base(),next,last,plan.armed());
+                setCirclePlan(number,plan);
+            }
+        }
+        return plan;
+    }
+
+    private long sequenceForTarget(int number,RoutePosition position) {
+        var existing=data.node(position);
+        return existing!=null && existing.number()==number ? existing.sequence() : data.allocateNodeSequence(number);
+    }
+
+    private long refreshReservedSequence(int number,RoutePosition position,long reserved) {
+        var placed=data.node(position);
+        if(placed!=null && placed.number()==number)return placed.sequence();
+        return reserved<=0 || data.sequence(number,reserved)!=null ? data.allocateNodeSequence(number) : reserved;
+    }
+
+    public long reservedSequenceAt(int number,RoutePosition position) {
+        var plan=prepareCirclePlan(number);
+        if(plan==null)return 0L;
+        var targets=RouteGuideGeometry.clockwiseSides(plan.start(),plan.base());
+        if(targets.get(0).equals(position))return plan.next();
+        return targets.get(1).equals(position) ? plan.last() : 0L;
+    }
+
+    public List<RouteNode> nodesForClient() {
+        List<RouteNode> result=new ArrayList<>(data.nodes());
+        data.guides().forEach((number,guide)->{
+            var plan=prepareCirclePlan(number);
+            if(plan==null)return;
+            var owner=data.sequence(number,guide.circleEnd()).placedBy();
+            var positions=RouteGuideGeometry.clockwiseSides(plan.start(),plan.base());
+            for(int i=0;i<positions.size();i++){
+                var pos=positions.get(i);
+                if(i>0&&pos.equals(positions.get(0)))continue;
+                var placed=data.node(pos);
+                if(placed!=null && placed.number()==number)continue;
+                // Negative IDs mark map-only positions without changing the existing snapshot codec.
+                result.add(new RouteNode(number,owner,pos,false,-(i==0?plan.next():plan.last())));
+            }
+        });
+        return List.copyOf(result);
     }
 
     private final RouteData data;
@@ -127,6 +195,7 @@ public final class RoutePersistentState extends SavedData {
             entry.putIntArray("Base",new int[]{plan.base().x(),plan.base().y(),plan.base().z()});
             entry.putLong("Next",plan.next());
             entry.putLong("Last",plan.last());
+            entry.putBoolean("Armed",plan.armed());
             plans.add(entry);
         });
         nbt.put("CircleMarkerPlans",plans);
@@ -209,7 +278,7 @@ public final class RoutePersistentState extends SavedData {
             int[] a=entry.getIntArray("Start"), b=entry.getIntArray("Base");
             if(number>=1 && number<=30 && a.length==3 && b.length==3) {
                 state.circlePlans.put(number,new CirclePlan(new RoutePosition(a[0],a[1],a[2]),
-                        new RoutePosition(b[0],b[1],b[2]),entry.getLong("Next"),entry.getLong("Last")));
+                        new RoutePosition(b[0],b[1],b[2]),entry.getLong("Next"),entry.getLong("Last"),!entry.contains("Armed") || entry.getBoolean("Armed")));
             }
         }
         return state;
