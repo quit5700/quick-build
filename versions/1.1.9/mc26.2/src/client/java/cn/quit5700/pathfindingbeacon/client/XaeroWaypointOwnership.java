@@ -9,13 +9,49 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 final class XaeroWaypointOwnership {
     record Stamp(String set,String name,int x,int y,int z,String symbol) {}
 
+    record NodeId(int number,long sequence) {}
+    record Tracked(NodeId id,Stamp waypoint) {}
+    record History(List<Tracked> placed,List<Tracked> archived) {
+        private static final History EMPTY=new History(List.of(),List.of());
+    }
+
     private static final Gson GSON=new Gson();
+
+    static Path historyFile(Path ownership) {
+        return ownership.resolveSibling(ownership.getFileName().toString()+".history");
+    }
+
+    static History readHistory(Path file) throws IOException {
+        if(!Files.exists(file))return History.EMPTY;
+        try(var input=Files.newBufferedReader(file,StandardCharsets.UTF_8)){
+            var history=GSON.fromJson(input,History.class);
+            if(history==null || history.placed()==null || history.archived()==null)
+                throw new IOException("Invalid route waypoint history");
+            return history;
+        } catch(JsonParseException error) {
+            throw new IOException("Invalid route waypoint history",error);
+        }
+    }
+
+    static Map<NodeId,Stamp> archived(History previous,Set<NodeId> placed) {
+        Map<NodeId,Stamp> archived=new LinkedHashMap<>();
+        for(var node:previous.archived())if(!placed.contains(node.id()))archived.put(node.id(),node.waypoint());
+        for(var node:previous.placed())if(!placed.contains(node.id()))archived.putIfAbsent(node.id(),node.waypoint());
+        return archived;
+    }
+
+    static void writeHistory(Path file,History history) throws IOException {
+        writeJson(file,history);
+    }
 
     private XaeroWaypointOwnership() {}
 
@@ -41,11 +77,15 @@ final class XaeroWaypointOwnership {
     }
 
     static void write(Path file,Set<Stamp> entries) throws IOException {
+        writeJson(file,entries.toArray(Stamp[]::new));
+    }
+
+    private static void writeJson(Path file,Object content) throws IOException {
         Files.createDirectories(file.getParent());
         Path temp=Files.createTempFile(file.getParent(),"waypoints-",".tmp");
         try {
             try(var output=Files.newBufferedWriter(temp,StandardCharsets.UTF_8)){
-                GSON.toJson(entries.toArray(Stamp[]::new),output);
+                GSON.toJson(content,output);
             }
             try {
                 Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);

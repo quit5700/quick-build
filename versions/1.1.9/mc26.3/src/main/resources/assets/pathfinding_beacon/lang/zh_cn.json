@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "圆形：确认当前方块作基准，输入另一同号方块的序号并应用；可显示切线后生成节点。",
   "qb.route.marker_status": "已有 %1$s 个，已放置 %2$s 个，等待区块加载 %3$s 个，被占用或无法放置 %4$s 个",
   "qb.route.xaero_line": "%s号线",
-  "qb.route.xaero_circle_name": "%s（圆）"
+  "qb.route.xaero_circle_name": "%s（圆）",
+  "qb.route.xaero_removed_set": "已删除寻路路标"
 }

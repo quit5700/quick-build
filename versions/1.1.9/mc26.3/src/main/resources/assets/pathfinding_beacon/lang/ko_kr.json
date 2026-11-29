@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "원은 기준을 확정하고 다른 같은 번호 블록의 순번을 입력해 적용합니다. 접선을 표시하면 마커를 생성할 수 있습니다.",
   "qb.route.marker_status": "기존 %1$s개, 배치 %2$s개, 청크 대기 %3$s개, 배치 불가 %4$s개",
   "qb.route.xaero_line": "%s호선",
-  "qb.route.xaero_circle_name": "%s (원)"
+  "qb.route.xaero_circle_name": "%s (원)",
+  "qb.route.xaero_removed_set": "삭제된 경로 지점"
 }

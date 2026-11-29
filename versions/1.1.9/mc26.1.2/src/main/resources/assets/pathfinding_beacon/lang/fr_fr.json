@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "Confirmez la référence du cercle, saisissez l’indice d’un autre bloc du même trajet et appliquez. Affichez les tangentes pour créer les repères.",
   "qb.route.marker_status": "Existants %1$s, posés %2$s, en attente de zone %3$s, bloqués %4$s",
   "qb.route.xaero_line": "Ligne %s",
-  "qb.route.xaero_circle_name": "%s (Cercle)"
+  "qb.route.xaero_circle_name": "%s (Cercle)",
+  "qb.route.xaero_removed_set": "Repères de trajet supprimés"
 }

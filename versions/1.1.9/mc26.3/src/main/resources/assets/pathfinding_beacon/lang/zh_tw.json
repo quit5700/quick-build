@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "圓形：確認目前方塊作基準，輸入另一同號方塊的序號並套用；顯示切線後可生成節點。",
   "qb.route.marker_status": "已有 %1$s 個，已放置 %2$s 個，等待區塊載入 %3$s 個，被佔用或無法放置 %4$s 個",
   "qb.route.xaero_line": "%s號線",
-  "qb.route.xaero_circle_name": "%s（圓）"
+  "qb.route.xaero_circle_name": "%s（圓）",
+  "qb.route.xaero_removed_set": "已刪除尋路路標"
 }

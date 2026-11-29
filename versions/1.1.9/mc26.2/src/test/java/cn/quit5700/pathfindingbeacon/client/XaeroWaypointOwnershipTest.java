@@ -24,4 +24,23 @@ final class XaeroWaypointOwnershipTest {
         assertFalse(XaeroWaypointOwnership.isOwned(reloaded,manual,1));
         assertTrue(XaeroWaypointOwnership.read(other).isEmpty());
     }
+
+    @Test
+    void removingAPlacedNodeArchivesItAcrossRestartsAndPlacingItClearsTheArchive() throws Exception {
+        var id=new XaeroWaypointOwnership.NodeId(17,1);
+        var other=new XaeroWaypointOwnership.NodeId(17,2);
+        var removed=new XaeroWaypointOwnership.Stamp("line17","17-1",0,-60,0,"17");
+        var stayed=new XaeroWaypointOwnership.Stamp("line17","17-2",10000,-60,0,"17");
+        var history=new XaeroWaypointOwnership.History(java.util.List.of(
+                new XaeroWaypointOwnership.Tracked(id,removed),new XaeroWaypointOwnership.Tracked(other,stayed)),java.util.List.of());
+        var path=XaeroWaypointOwnership.historyFile(directory.resolve("world.json"));
+        XaeroWaypointOwnership.writeHistory(path,history);
+        var archive=XaeroWaypointOwnership.archived(XaeroWaypointOwnership.readHistory(path),Set.of(other));
+        assertEquals(java.util.Map.of(id,removed),archive);
+        var saved=new XaeroWaypointOwnership.History(java.util.List.of(),
+                java.util.List.of(new XaeroWaypointOwnership.Tracked(id,removed)));
+        XaeroWaypointOwnership.writeHistory(path,saved);
+        assertEquals(archive,XaeroWaypointOwnership.archived(XaeroWaypointOwnership.readHistory(path),Set.of()));
+        assertEquals(java.util.Map.of(),XaeroWaypointOwnership.archived(saved,Set.of(id)));
+    }
 }

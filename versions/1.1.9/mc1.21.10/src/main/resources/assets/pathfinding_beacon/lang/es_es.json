@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "Confirma la referencia del círculo, introduce el índice de otro bloque de la misma ruta y aplica. Muestra las tangentes para generar marcadores.",
   "qb.route.marker_status": "Existentes %1$s, colocados %2$s, zona pendiente %3$s, bloqueados %4$s",
   "qb.route.xaero_line": "Línea %s",
-  "qb.route.xaero_circle_name": "%s (Círculo)"
+  "qb.route.xaero_circle_name": "%s (Círculo)",
+  "qb.route.xaero_removed_set": "Marcadores de ruta eliminados"
 }

@@ -93,5 +93,6 @@
   "qb.route.guide_circle": "円は基準を確認し、同番号の別ブロックの連番を入力して適用。接線を表示してマーカーを生成できます。",
   "qb.route.marker_status": "既存 %1$s、配置 %2$s、チャンク待ち %3$s、配置不可 %4$s",
   "qb.route.xaero_line": "%s 号線",
-  "qb.route.xaero_circle_name": "%s（円）"
+  "qb.route.xaero_circle_name": "%s（円）",
+  "qb.route.xaero_removed_set": "削除済み経路マーカー"
 }

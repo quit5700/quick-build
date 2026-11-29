@@ -30,9 +30,15 @@ final class XaeroRouteWaypoints {
     private static Object waypointWorld;
     private static Map<Integer,List<Entry>> desired = Map.of();
     private static Map<Integer,List<Entry>> applied = Map.of();
+    private static java.util.Set<XaeroWaypointOwnership.NodeId> physical=java.util.Set.of();
+    private static java.util.Set<XaeroWaypointOwnership.NodeId> appliedPhysical=java.util.Set.of();
+    private static XaeroRemovedWaypoints recovery;
 
     static void accept(Minecraft client, List<RouteNode> nodes, Map<Integer,RouteGuideSettings> guides) {
         level=client.level;
+        var placed=new java.util.HashSet<XaeroWaypointOwnership.NodeId>();
+        for(var node:nodes)if(node.active() && node.sequence()>0)placed.add(id(node));
+        physical=java.util.Set.copyOf(placed);
         Map<Integer,List<RouteNode>> groups = new TreeMap<>();
         for (RouteNode node : nodes) {
             if(node.active() || node.sequence()<0) {
@@ -83,7 +89,7 @@ final class XaeroRouteWaypoints {
             if(minimap==null)return;
             Object world=api.autoWorld.invoke(api.manager.invoke(minimap));
             if(world==null || !client.level.dimension().equals(api.dimension.invoke(world)))return;
-            if(world==waypointWorld && desired.equals(applied))return;
+            if(world==waypointWorld && desired.equals(applied) && physical.equals(appliedPhysical))return;
             Object io=api.worldIO.invoke(minimap);
             Path worldFile=(Path)api.worldFile.invoke(io,world);
             if(worldFile==null)return;
@@ -93,6 +99,7 @@ final class XaeroRouteWaypoints {
             Object waypoints=api.waypointSession.invoke(minimap);
             if(waypoints!=null)api.setChanged.invoke(waypoints,System.currentTimeMillis());
             applied=desired;
+            appliedPhysical=physical;
         } catch(ReflectiveOperationException | IOException | LinkageError | RuntimeException error) {
             resetView();
             failed=true;
@@ -105,9 +112,15 @@ final class XaeroRouteWaypoints {
         return circle ? Component.translatable("qb.route.xaero_circle_name",name).getString() : name;
     }
 
+    private static XaeroWaypointOwnership.NodeId id(RouteNode node) {
+        return new XaeroWaypointOwnership.NodeId(node.number(),node.sequence());
+    }
+
     private static void resetView() {
         waypointWorld=null;
         applied=Map.of();
+        appliedPhysical=java.util.Set.of();
+        if(recovery!=null)recovery.hide();
     }
 
     private record SetUpdate(Object set,List<Object> remove,List<Object> add) {}
@@ -115,6 +128,10 @@ final class XaeroRouteWaypoints {
     private static void reconcile(Object world,Object io,Path ownership)
             throws ReflectiveOperationException,IOException {
         var previous=XaeroWaypointOwnership.read(ownership);
+        Path historyPath=XaeroWaypointOwnership.historyFile(ownership);
+        var beforeHistory=XaeroWaypointOwnership.readHistory(historyPath);
+        var archived=XaeroWaypointOwnership.archived(beforeHistory,physical);
+        var tracked=new ArrayList<XaeroWaypointOwnership.Tracked>();
         Map<String,List<Entry>> bySet=new TreeMap<>();
         previous.forEach(stamp->bySet.put(stamp.set(),List.of()));
         desired.forEach((number,entries)->bySet.put(
@@ -145,10 +162,13 @@ final class XaeroRouteWaypoints {
                 if(!managed.containsKey(key))reservedNames.add(key.name());
             });
             boolean suffix=line.getValue().stream().filter(Entry::circle)
-                    .noneMatch(entry->reservedNames.contains(waypointName(entry.node(),true)));
+                    .noneMatch(entry->archived.containsKey(id(entry.node()))
+                            || reservedNames.contains(waypointName(entry.node(),true)));
             List<Object> additions=new ArrayList<>();
             for(Entry entry:line.getValue()){
                 var node=entry.node();
+                var id=id(node);
+                if(archived.containsKey(id))continue;
                 var position=node.position();
                 String name=waypointName(node,entry.circle()&&suffix);
                 if(!reservedNames.add(name))continue;
@@ -161,6 +181,7 @@ final class XaeroRouteWaypoints {
                 }
                 additions.add(item);
                 next.add(key);
+                if(physical.contains(id))tracked.add(new XaeroWaypointOwnership.Tracked(id,key));
             }
             List<Object> removing=before.stream().filter(item->managed.containsValue(item)).toList();
             List<Object> after=new ArrayList<>(before);
@@ -168,8 +189,14 @@ final class XaeroRouteWaypoints {
             after.addAll(additions);
             if(!before.equals(after))updates.add(new SetUpdate(set,removing,additions));
         }
-        if(updates.isEmpty()){
+        var history=new XaeroWaypointOwnership.History(List.copyOf(tracked), archived.entrySet().stream()
+                .map(entry->new XaeroWaypointOwnership.Tracked(entry.getKey(),entry.getValue())).toList());
+        boolean historyChanged=!history.equals(beforeHistory);
+        if(recovery==null)recovery=new XaeroRemovedWaypoints();
+        var fallback=recovery.update(world,io,ownership,beforeHistory.archived(),history.archived());
+        if(updates.isEmpty() && !fallback){
             if(!previous.equals(next))XaeroWaypointOwnership.write(ownership,next);
+            if(historyChanged)XaeroWaypointOwnership.writeHistory(historyPath,history);
             return;
         }
 
@@ -183,6 +210,7 @@ final class XaeroRouteWaypoints {
         }
         api.saveWorld.invoke(io,world);
         XaeroWaypointOwnership.write(ownership,next);
+        if(historyChanged)XaeroWaypointOwnership.writeHistory(historyPath,history);
     }
 
     private static XaeroWaypointOwnership.Stamp stamp(String set,Object item)
