@@ -1,0 +1,215 @@
+package cn.quit5700.pathfindingbeacon.client;
+
+import cn.quit5700.pathfindingbeacon.route.RouteGuideGeometry;
+import cn.quit5700.pathfindingbeacon.route.RouteGuideSettings;
+import cn.quit5700.pathfindingbeacon.route.RouteNode;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import org.slf4j.LoggerFactory;
+
+/** Add saved Xaero waypoints from the current route snapshot. */
+final class XaeroRouteWaypoints {
+    private record Entry(RouteNode node, boolean circle) {}
+
+    private static Api api;
+    private static boolean failed;
+    private static ClientLevel level;
+    private static Object waypointWorld;
+    private static Map<Integer,List<Entry>> desired = Map.of();
+    private static Map<Integer,List<Entry>> applied = Map.of();
+    private static XaeroRemovedWaypoints recovery;
+
+    static void accept(Minecraft client, List<RouteNode> nodes, Map<Integer,RouteGuideSettings> guides) {
+        level=client.level;
+        Map<Integer,List<RouteNode>> groups = new TreeMap<>();
+        for (RouteNode node : nodes) {
+            if(node.active() || node.sequence()<0) {
+                RouteNode waypoint = node.sequence()<0
+                        ? new RouteNode(node.number(),node.placedBy(),node.position(),true,-node.sequence()) : node;
+                groups.computeIfAbsent(node.number(), ignored -> new ArrayList<>()).add(waypoint);
+            }
+        }
+        Map<Integer,List<Entry>> pending = new TreeMap<>();
+        groups.forEach((number,group) -> {
+            group.sort(Comparator.comparingLong(RouteNode::sequence));
+            List<RouteNode> circle = orderedCircle(group,guides.get(number));
+            List<Entry> entries = new ArrayList<>();
+            circle.forEach(node -> entries.add(new Entry(node,circle.size()==4)));
+            group.stream().filter(node->!circle.contains(node)).forEach(node -> entries.add(new Entry(node,false)));
+            pending.put(number,List.copyOf(entries));
+        });
+        desired=pending;
+    }
+
+    private static List<RouteNode> orderedCircle(List<RouteNode> nodes, RouteGuideSettings guide) {
+        if (guide == null || guide.mode() != RouteGuideSettings.CIRCLE) return List.of();
+        var start = nodes.stream().filter(node -> node.sequence()==guide.circleEnd()).findFirst().orElse(null);
+        var base = nodes.stream().filter(node -> node.sequence()==guide.circleBase()).findFirst().orElse(null);
+        if (start==null || base==null) return List.of();
+        var sides=RouteGuideGeometry.clockwiseSides(start.position(),base.position());
+        if(sides.size()!=2) return List.of(start,base);
+        var first=nodes.stream().filter(node->node.position().equals(sides.get(0))).findFirst().orElse(null);
+        var last=nodes.stream().filter(node->node.position().equals(sides.get(1))).findFirst().orElse(null);
+        if(first==null || last==null || first.equals(last) || first.equals(start)||first.equals(base)
+                || last.equals(start)||last.equals(base)) return List.of(start,base);
+        return List.of(start,first,base,last);
+    }
+
+    static void tick(Minecraft client) {
+        if (failed || !FabricLoader.getInstance().isModLoaded("xaerominimap")) return;
+        try {
+            if (client.level==null || client.level!=level) {
+                resetView();
+                return;
+            }
+            if(api==null) api=new Api();
+            Object session=api.session.invoke(null);
+            if(session==null)return;
+            Object processor=api.processor.invoke(session);
+            if(processor==null)return;
+            Object minimap=api.minimap.invoke(processor);
+            if(minimap==null)return;
+            Object world=api.autoWorld.invoke(api.manager.invoke(minimap));
+            if(world==null || !client.level.dimension().equals(api.dimension.invoke(world)))return;
+            if(world==waypointWorld && desired.equals(applied))return;
+            Object io=api.worldIO.invoke(minimap);
+            Path worldFile=(Path)api.worldFile.invoke(io,world);
+            if(worldFile==null)return;
+            Path ownership=XaeroWaypointOwnership.file(FabricLoader.getInstance().getConfigDir(),worldFile);
+            reconcile(world,io,ownership);
+            waypointWorld=world;
+            Object waypoints=api.waypointSession.invoke(minimap);
+            if(waypoints!=null)api.setChanged.invoke(waypoints,System.currentTimeMillis());
+            applied=desired;
+        } catch(ReflectiveOperationException | IOException | LinkageError | RuntimeException error) {
+            resetView();
+            failed=true;
+            LoggerFactory.getLogger("quick_build").warn("Xaero waypoint integration is unavailable",error);
+        }
+    }
+
+    private static String waypointName(RouteNode node, boolean circle) {
+        String name=node.number()+"-"+node.sequence();
+        return circle ? Component.translatable("qb.route.xaero_circle_name",name).getString() : name;
+    }
+
+    private static XaeroWaypointOwnership.NodeId id(RouteNode node) {
+        return new XaeroWaypointOwnership.NodeId(node.number(),node.sequence());
+    }
+
+    private static void resetView() {
+        waypointWorld=null;
+        applied=Map.of();
+        if(recovery!=null)recovery.hide();
+    }
+
+
+    private record SetUpdate(Object set,List<Object> add) {}
+
+    private static void reconcile(Object world,Object io,Path ownership)
+            throws ReflectiveOperationException,IOException {
+        var history=XaeroWaypointOwnership.readHistory(XaeroWaypointOwnership.historyFile(ownership));
+        Path additionsPath=XaeroWaypointOwnership.additionsFile(ownership);
+        var previous=XaeroWaypointOwnership.read(additionsPath);
+        var ledger=new XaeroWaypointOwnership.Additions(
+                previous,XaeroWaypointOwnership.read(ownership),history.archived());
+        var updates=new ArrayList<SetUpdate>();
+        for(var line:desired.entrySet()){
+            String setName=Component.translatable("qb.route.xaero_line",line.getKey()).getString();
+            Object set=api.findSet.invoke(world,setName);
+            var existing=new HashSet<XaeroWaypointOwnership.Location>();
+            if(set!=null){
+                for(Object item:(Iterable<?>)api.items.invoke(set)){
+                    existing.add(stamp(setName,item).location());
+                }
+            }
+            List<Object> additions=new ArrayList<>();
+            for(Entry entry:line.getValue()){
+                var node=entry.node();
+                var position=node.position();
+                String name=waypointName(node,entry.circle());
+                String symbol=Integer.toString(node.number());
+                var point=new XaeroWaypointOwnership.Stamp(setName,name,position.x(),position.y(),position.z(),symbol);
+                if(ledger.record(id(node),point,existing)){
+                    Object item=api.waypoint.newInstance(position.x(),position.y(),position.z(),name,symbol,15);
+                    api.temporary.invoke(item,false);
+                    additions.add(item);
+                }
+            }
+            if(additions.isEmpty())continue;
+            if(set==null){
+                api.addSet.invoke(world,setName);
+                set=api.findSet.invoke(world,setName);
+                if(set==null)throw new IOException("Xaero waypoint set was not created");
+            }
+            updates.add(new SetUpdate(set,additions));
+        }
+
+        boolean fallback=false;
+        if(!history.archived().isEmpty()){
+            // Publish the existing archived entries in their saved state. Route changes never add to this list.
+            if(recovery==null)recovery=new XaeroRemovedWaypoints();
+            fallback=recovery.update(world,io,ownership,history.archived(),history.archived());
+        }else if(recovery!=null){
+            recovery.hide();
+        }
+        for(var update:updates)api.add.invoke(update.set(),update.add());
+        if(!updates.isEmpty() || fallback)api.saveWorld.invoke(io,world);
+        if(!previous.equals(ledger.added()))XaeroWaypointOwnership.write(additionsPath,ledger.added());
+    }
+
+    private static XaeroWaypointOwnership.Stamp stamp(String set,Object item)
+            throws ReflectiveOperationException {
+        return new XaeroWaypointOwnership.Stamp(set,(String)api.name.invoke(item),
+                (int)api.x.invoke(item),(int)api.y.invoke(item),(int)api.z.invoke(item),
+                (String)api.symbol.invoke(item));
+    }
+
+    private static final class Api {
+        final Method session,processor,minimap,manager,autoWorld,dimension,findSet,addSet,items,name,x,y,z,symbol,temporary,add,waypointSession,setChanged,worldIO,worldFile,saveWorld;
+        final Constructor<?> waypoint;
+
+        Api() throws ReflectiveOperationException {
+            var sessionType=Class.forName("xaero.common.XaeroMinimapSession");
+            var managerType=Class.forName("xaero.hud.minimap.world.MinimapWorldManager");
+            var worldType=Class.forName("xaero.hud.minimap.world.MinimapWorld");
+            var setType=Class.forName("xaero.hud.minimap.waypoint.set.WaypointSet");
+            var waypointType=Class.forName("xaero.common.minimap.waypoints.Waypoint");
+            session=sessionType.getMethod("getCurrentSession");
+            processor=sessionType.getMethod("getMinimapProcessor");
+            minimap=processor.getReturnType().getMethod("getSession");
+            manager=minimap.getReturnType().getMethod("getWorldManager");
+            autoWorld=managerType.getMethod("getAutoWorld");
+            dimension=worldType.getMethod("getDimId");
+            findSet=worldType.getMethod("getWaypointSet",String.class);
+            addSet=worldType.getMethod("addWaypointSet",String.class);
+            items=setType.getMethod("getWaypoints");
+            name=waypointType.getMethod("getName");
+            x=waypointType.getMethod("getX");
+            y=waypointType.getMethod("getY");
+            z=waypointType.getMethod("getZ");
+            symbol=waypointType.getMethod("getSymbol");
+            temporary=waypointType.getMethod("setTemporary",boolean.class);
+            add=setType.getMethod("addAll",java.util.Collection.class);
+            waypointSession=minimap.getReturnType().getMethod("getWaypointSession");
+            setChanged=waypointSession.getReturnType().getMethod("setSetChangedTime",long.class);
+
+            worldIO=minimap.getReturnType().getMethod("getWorldManagerIO");
+            worldFile=worldIO.getReturnType().getMethod("getWorldFile",worldType);
+            saveWorld=worldIO.getReturnType().getMethod("saveWorld",worldType);
+            waypoint=waypointType.getConstructor(int.class,int.class,int.class,String.class,String.class,int.class);
+        }
+    }
+}

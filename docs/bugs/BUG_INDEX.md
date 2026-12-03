@@ -1,5 +1,8 @@
 # 当前项目问题索引
 
+- [1.21.10 直线连接水平校准无法选择](BUG-20261203-12110-HORIZONTAL-CALIBRATION.md)：独立副本逐块验证通过，用户复测正常。
+
+- [1.1.10-test7 寻路路标只新增](FEATURE-20261202-XAERO-ADD-ONLY.md)
 - [1.1.10-test6 寻路路标恢复](FEATURE-20261129-XAERO-RESTORE-WAYPOINTS.md)
 
 - [1.1.10-test5 Xaero 普通路标与旧图刷新](BUG-20261125-XAERO-PERMANENT-WAYPOINTS.md)

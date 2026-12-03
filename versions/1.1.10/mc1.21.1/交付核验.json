@@ -1,0 +1,33 @@
+{
+  "version": "1.1.10",
+  "baseline": "1.1.10-test7",
+  "minecraft": "1.21.1",
+  "tests": {
+    "tests": 363,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "runtime": "mc1.21.1\\quick-build-1.1.10-mc1.21.1-fabric.jar",
+  "runtime_sha256": "48edf3b729689b9cb5c4e52e1798b46debe9387ae932e36746840bdadd2dafca",
+  "sources": "mc1.21.1\\quick-build-1.1.10-mc1.21.1-fabric-sources.jar",
+  "sources_sha256": "aa9675ef6c35df8e1a88c0dd5b0af4567ef0cf80a8b37c77c51f5d4ad0e08190",
+  "icon_sha256": "2470dc0bdef95f06bf47030118123f34690f83366fe24f2769d0b15afeb0a518",
+  "java": "21",
+  "loaderMinimum": "0.16.14",
+  "fabricApiCompile": "0.116.12+1.21.1",
+  "loom": "1.7.4",
+  "gradle": "8.8",
+  "yarnMappings": "未使用，采用 Mojang 官方命名",
+  "installations": [
+    {
+      "game": "1.21.1",
+      "instance": "1.21.1-mtr",
+      "status": "已安装并校验",
+      "path": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.1-mtr\\mods\\quick-build-1.1.10-mc1.21.1-fabric.jar",
+      "runtime_sha256": "48edf3b729689b9cb5c4e52e1798b46debe9387ae932e36746840bdadd2dafca",
+      "fabric_api": "fabric-api-0.116.14+1.21.1.jar",
+      "loader": "0.19.3"
+    }
+  ]
+}

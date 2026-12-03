@@ -1,0 +1,34 @@
+{
+  "version": "1.1.10",
+  "baseline": "1.1.10-test7",
+  "minecraft": "1.20.4",
+  "tests": {
+    "tests": 357,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "runtime": "mc1.20.4\\quick-build-1.1.10-mc1.20.4-fabric.jar",
+  "runtime_sha256": "57e22c46a05d4d35807749c32ef3a02619dfdfc8ca75b0156a65459046ca7926",
+  "sources": "mc1.20.4\\quick-build-1.1.10-mc1.20.4-fabric-sources.jar",
+  "sources_sha256": "4dc5448a5ab030c3d0bb0cc37c290feccf3f7cf5f0842fed5b4f222b518474ef",
+  "icon_sha256": "2470dc0bdef95f06bf47030118123f34690f83366fe24f2769d0b15afeb0a518",
+  "java": "17",
+  "loaderMinimum": "0.15.11",
+  "fabricApiCompile": "0.97.3+1.20.4",
+  "loom": "1.6.12",
+  "gradle": "8.6",
+  "yarnMappings": "未使用，采用 Mojang 官方命名",
+  "installations": [
+    {
+      "game": "1.20.4",
+      "instance": "1.20.4-Fabric-mtr",
+      "status": "已安装并校验",
+      "path": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\mods\\quick-build-1.1.10-mc1.20.4-fabric.jar",
+      "runtime_sha256": "57e22c46a05d4d35807749c32ef3a02619dfdfc8ca75b0156a65459046ca7926",
+      "fabric_api": "fabric-api-0.97.3+1.20.4.jar",
+      "loader": "0.20.1",
+      "companion": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\mods\\shenzhen-station-names-1.0-test5-mc1.20.4.jar"
+    }
+  ]
+}

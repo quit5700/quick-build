@@ -1,0 +1,33 @@
+{
+  "version": "1.1.10",
+  "baseline": "1.1.10-test7",
+  "minecraft": "26.3",
+  "tests": {
+    "tests": 346,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "runtime": "mc26.3\\quick-build-1.1.10-mc26.3-fabric.jar",
+  "runtime_sha256": "6f7917cb5b3075296961b5ed5f9f0daf8b9efe6386ad05f5c11f953436a6e694",
+  "sources": "mc26.3\\quick-build-1.1.10-mc26.3-fabric-sources.jar",
+  "sources_sha256": "8c78dc6fa967c61b786f5060bc963edbd983af654f62544f0de5d2692a5fa382",
+  "icon_sha256": "2470dc0bdef95f06bf47030118123f34690f83366fe24f2769d0b15afeb0a518",
+  "java": "25",
+  "loaderMinimum": "0.19.5",
+  "fabricApiCompile": "0.163.0+26.3",
+  "loom": "1.17.21",
+  "gradle": "9.6.0",
+  "yarnMappings": "未使用，采用 Mojang 官方命名",
+  "installations": [
+    {
+      "game": "26.3",
+      "instance": "26.3-Fabric",
+      "status": "已安装并校验",
+      "path": "G:\\game\\mcfabric\\.minecraft\\versions\\26.3-Fabric\\mods\\quick-build-1.1.10-mc26.3-fabric.jar",
+      "runtime_sha256": "6f7917cb5b3075296961b5ed5f9f0daf8b9efe6386ad05f5c11f953436a6e694",
+      "fabric_api": "fabric-api-0.163.0+26.3.jar",
+      "loader": "0.19.5"
+    }
+  ]
+}

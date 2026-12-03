@@ -6,9 +6,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric-mtr\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.92.11+1.20.1.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric-mtr\\mods\\quick-build-1.1.9-mc1.20.1-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "4f190fcf23e435a87a08118f00e4161e848917303e525b1a99830f2228c7e95e",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric-mtr\\mods\\quick-build-1.1.10-mc1.20.1-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "3ffaae16c212f88279e1b54cf3b32c7b054739ed980177c2cbb288f11c4a7b46",
     "status": "正式版已安装并核验"
   },
   {
@@ -18,9 +18,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric\\mods",
     "loader": "0.18.4",
     "fabricApi": "fabric-api-0.92.11+1.20.1.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric\\mods\\quick-build-1.1.9-mc1.20.1-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "4f190fcf23e435a87a08118f00e4161e848917303e525b1a99830f2228c7e95e",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.1-Fabric\\mods\\quick-build-1.1.10-mc1.20.1-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "3ffaae16c212f88279e1b54cf3b32c7b054739ed980177c2cbb288f11c4a7b46",
     "status": "正式版已安装并核验"
   },
   {
@@ -28,11 +28,11 @@
     "instance": "1.20.4-Fabric-mtr",
     "profile": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\1.20.4-Fabric-mtr.json",
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\mods",
-    "loader": "0.19.3",
+    "loader": "0.20.1",
     "fabricApi": "fabric-api-0.97.3+1.20.4.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\mods\\quick-build-1.1.9-mc1.20.4-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "7a10666d659d5e08dab375eac2b62df5bfc51a9cd14787498f33af619d3e018e",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.20.4-Fabric-mtr\\mods\\quick-build-1.1.10-mc1.20.4-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "57e22c46a05d4d35807749c32ef3a02619dfdfc8ca75b0156a65459046ca7926",
     "status": "正式版已安装并核验"
   },
   {
@@ -42,9 +42,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.1-mtr\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.116.14+1.21.1.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.1-mtr\\mods\\quick-build-1.1.9-mc1.21.1-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "ec050468f03e634530cee9e8d49db5e7d59dc97cd341eabfab3d1941c5e7ae95",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.1-mtr\\mods\\quick-build-1.1.10-mc1.21.1-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "48edf3b729689b9cb5c4e52e1798b46debe9387ae932e36746840bdadd2dafca",
     "status": "正式版已安装并核验"
   },
   {
@@ -54,9 +54,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.4-Fabric\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.119.4+1.21.4.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.4-Fabric\\mods\\quick-build-1.1.9-mc1.21.4-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "6e6c23490744ace4e5d0c564e072e00fbcce2f2eea0b2c1311185a474da79f7d",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.4-Fabric\\mods\\quick-build-1.1.10-mc1.21.4-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "612e58728e7064c84f406f2e02b56aae5d493ab42a318c855c3b57c9cb342d30",
     "status": "正式版已安装并核验"
   },
   {
@@ -66,9 +66,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.8-Fabric\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.136.1+1.21.8.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.8-Fabric\\mods\\quick-build-1.1.9-mc1.21.8-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "cf5ffe64b6eae27fd4a32ea164ce412ba37cd6a3f48ca37fb07db36748cfb7f1",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.8-Fabric\\mods\\quick-build-1.1.10-mc1.21.8-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "be6071bc4c294f40a8ea03766e4c5e21d055b2a7aef2a7e8339aacdc207cbaab",
     "status": "正式版已安装并核验"
   },
   {
@@ -78,9 +78,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.10服务器\\mods",
     "loader": "0.18.1",
     "fabricApi": "fabric-api-0.138.4+1.21.10.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.10服务器\\mods\\quick-build-1.1.9-mc1.21.10-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "de4648aeae7ac25224740b5d8953932f45119922fbec687c5876cd9473689fcc",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.10服务器\\mods\\quick-build-1.1.10-mc1.21.10-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "9886a0da1587f754fc68e57e0e21cd56e797d48ceb65f5aa434d13184d6794df",
     "status": "正式版已安装并核验"
   },
   {
@@ -90,9 +90,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.11-Fabric\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.141.5+1.21.11.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.11-Fabric\\mods\\quick-build-1.1.9-mc1.21.11-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "3025bae504ea69995ab018989aabb726817141d46e7a79488310d911da4162ba",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\1.21.11-Fabric\\mods\\quick-build-1.1.10-mc1.21.11-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "b35601995350ccf3c92ce79d5ce2280db99325c8fa6bffdf366baf0c0af766d2",
     "status": "正式版已安装并核验"
   },
   {
@@ -102,9 +102,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\26.1.2-Fabric\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.155.2+26.1.2.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.1.2-Fabric\\mods\\quick-build-1.1.9-mc26.1.2-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "d8111962ac58a74ee7e5d97b511a64c1a2a139154354ef4e6b157c93222af2ca",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.1.2-Fabric\\mods\\quick-build-1.1.10-mc26.1.2-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "421c63a559b6b1df9c0d3ec37b4be39ee194693316366159b54650d69f7eb24a",
     "status": "正式版已安装并核验"
   },
   {
@@ -114,9 +114,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\26.2\\mods",
     "loader": "0.19.3",
     "fabricApi": "fabric-api-0.154.0+26.2.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.2\\mods\\quick-build-1.1.9-mc26.2-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "b609882a1f6daa6ed9637c885789ddfa165af3b5e314f2f4afa2ae638b63a406",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.2\\mods\\quick-build-1.1.10-mc26.2-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "928feb7525da7a39fffbd0e7d3563e5a1482e69ea961573ca39bd7e76500362c",
     "status": "正式版已安装并核验"
   },
   {
@@ -126,9 +126,9 @@
     "mods": "G:\\game\\mcfabric\\.minecraft\\versions\\26.3-Fabric\\mods",
     "loader": "0.19.5",
     "fabricApi": "fabric-api-0.163.0+26.3.jar",
-    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.3-Fabric\\mods\\quick-build-1.1.9-mc26.3-fabric.jar",
-    "activeVersion": "1.1.9",
-    "activeSHA256": "5ac12242b1a344986c8942bf4d8419f2f4c54c6cbf212d41498cc3f28063950e",
+    "active": "G:\\game\\mcfabric\\.minecraft\\versions\\26.3-Fabric\\mods\\quick-build-1.1.10-mc26.3-fabric.jar",
+    "activeVersion": "1.1.10",
+    "activeSHA256": "6f7917cb5b3075296961b5ed5f9f0daf8b9efe6386ad05f5c11f953436a6e694",
     "status": "正式版已安装并核验"
   }
 ]
